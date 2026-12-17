@@ -6,6 +6,7 @@ from threading import RLock
 from pathlib import Path
 from typing import Iterable
 from .config import settings
+from src.prompts import build_rag_prompt, PROMPT_NAME, PROMPT_VERSION
 
 REFUSAL = "I don't have enough information in the indexed sources to answer that."
 logger = logging.getLogger(__name__)
@@ -62,6 +63,14 @@ def workspace_upload_dir(owner_id: str) -> Path:
     return Path(settings.upload_path) / owner_id
 
 SHARED_OWNER = "__shared__"
+
+def _academic_sample_filter(filters: dict | None = None) -> dict:
+    """Restrict academic traces to only the five packaged public sample sources."""
+    sample_root = (Path(__file__).parent / "data").resolve()
+    sources = sorted(str(path.resolve()) for path in sample_root.iterdir()
+                     if path.is_file() and path.suffix.lower() in {".txt", ".md", ".markdown", ".py"})
+    source_filter = {"source": {"$in": sources}}
+    return {"$and": [source_filter, filters]} if filters else source_filter
 
 def _workspace_filter(owner_id: str, filters: dict | None = None) -> dict:
     """Constrain every vector/BM25 corpus to shared material and this owner."""
@@ -217,55 +226,74 @@ def _grounded_extract(query: str, docs: list) -> tuple[str, list[str]]:
     answer=' '.join(x[3] for x in chosen)
     return answer + ''.join(f' [SOURCE: {source}]' for source in refs),refs
 
-def answer(query:str, *, owner_id: str = SHARED_OWNER, session_id:str|None=None, user_id:str|None=None, filters:dict|None=None, k:int=4):
+def answer(query:str, *, owner_id: str = SHARED_OWNER, session_id:str|None=None, user_id:str|None=None, filters:dict|None=None, k:int=4, public_evaluation:bool=False):
+    if public_evaluation:
+        if owner_id != SHARED_OWNER:
+            raise ValueError("Academic Langfuse runs may only use the shared public sample corpus")
+        filters = _academic_sample_filter(filters)
     _, ChatOllama, *_=_deps(); started=time.perf_counter(); sid=session_id or str(uuid.uuid4())
     requested_trace_id=uuid.uuid4().hex
-    # Anonymous workspace prompts and source chunks stay local by default.
-    # All browser queries are private by default, including questions over only
-    # shared reference material. Explicit opt-in exports prompts and context.
-    handler=_langfuse_handler(requested_trace_id, allow_private=True); callbacks=[handler] if handler else []
-    trace_metadata={'session_id':sid,'langfuse_session_id':sid,'tags':['devmentor-rag','hybrid'],'langfuse_tags':['devmentor-rag','hybrid']}
+    # Browser/workspace questions and chunks are private by default. Only the
+    # project-authored academic sample set may bypass the privacy opt-in.
+    handler=_langfuse_handler(requested_trace_id, allow_private=not public_evaluation)
+    callbacks=[handler] if handler else []
+    trace_tags=['devmentor-rag','hybrid'] + (['academic-public-eval'] if public_evaluation else [])
+    trace_metadata={'session_id':sid,'langfuse_session_id':sid,'tags':trace_tags,'langfuse_tags':trace_tags}
     if user_id:
         trace_metadata['user_id']=user_id; trace_metadata['langfuse_user_id']=user_id
-    # Run retrieval as a named LangChain span so callbacks capture the retrieved
-    # documents and retrieval timing as a child of the same trace as generation.
+
+    def run_query(question):
+        if handler:
+            from langchain_core.runnables import RunnableLambda
+            docs=RunnableLambda(lambda q: retrieve(q,owner_id=owner_id,k=k,filters=filters)).with_config(run_name='hybrid_retriever').invoke(
+                question,config={'tags':['retriever','bm25','vector','rrf']})
+        else:
+            docs=retrieve(question,owner_id=owner_id,k=k,filters=filters)
+
+        def source_label(document):
+            source=document.metadata.get('source')
+            return Path(source).name if public_evaluation and source else source
+
+        retrieved=[{'source':source_label(d),
+                    'metadata':{**{key:value for key,value in d.metadata.items() if key != 'owner_id'},
+                                **({'source':source_label(d)} if public_evaluation else {})},
+                    'text':d.page_content} for d in docs]
+        if not docs or _evidence_score(question,owner_id,filters)<0.30:
+            return {'answer':REFUSAL,'citations':[],'retrieved':retrieved,'usage':None}
+
+        context='\n\n'.join(f"[SOURCE: {source_label(d)} | CHUNK: {d.metadata.get('chunk_index')} | START: {d.metadata.get('start_index')} ]\n{d.page_content}" for d in docs)
+        prompt=build_rag_prompt(context, question)
+        model=ChatOllama(model=settings.llm_model,base_url=settings.ollama_base_url,temperature=0,num_ctx=settings.num_ctx,num_predict=512,reasoning=False)
+        config={'tags':['devmentor-rag','hybrid',settings.llm_model,PROMPT_VERSION],
+                'metadata':{**trace_metadata,'model_name':settings.llm_model,'prompt_name':PROMPT_NAME,
+                            'prompt_version':PROMPT_VERSION,'retrieved_sources':[d['source'] for d in retrieved],
+                            'retrieved_chunks':retrieved}}
+        response=model.invoke(prompt,config=config)
+        usage=getattr(response,'usage_metadata',None)
+        text=str(response.content).strip()
+        # Qwen3 can spend its output budget narrating analysis. Keep the answer
+        # grounded by extracting supporting evidence when that happens.
+        analysis_style=text.lower().startswith(('we are given','we need to','let me analyze','first, let'))
+        missing_requested_constant='constant' in question.lower() and '60' not in text
+        if analysis_style or missing_requested_constant:
+            extracted,refs=_grounded_extract(question,docs)
+            if extracted:
+                return {'answer':extracted,'citations':[Path(ref).name for ref in refs]
+                        if public_evaluation else refs,'retrieved':retrieved,'usage':usage}
+        citations=list(dict.fromkeys(source for source in (d['source'] for d in retrieved)
+            if source and (source in text or Path(source).name in text)))
+        return {'answer':text,'citations':citations,'retrieved':retrieved,'usage':usage}
+
     if handler:
         from langchain_core.runnables import RunnableLambda
-        docs=RunnableLambda(lambda q: retrieve(q,owner_id=owner_id,k=k,filters=filters)).with_config(run_name='hybrid_retriever').invoke(
-            query,config={'callbacks':callbacks,'metadata':trace_metadata,'tags':['retriever','bm25','vector','rrf']})
+        result=RunnableLambda(run_query).with_config(run_name='devmentor_rag_query').invoke(
+            query,config={'callbacks':callbacks,'metadata':trace_metadata,'tags':trace_tags})
     else:
-        docs=retrieve(query,owner_id=owner_id,k=k,filters=filters)
-    retrieved=[{'source':d.metadata.get('source'),
-                'metadata':{k:v for k,v in d.metadata.items() if k != 'owner_id'},
-                'text':d.page_content} for d in docs]
-    if not docs or _evidence_score(query,owner_id,filters)<0.30:
-        trace_id=_flush_trace(handler)
-        return {'answer':REFUSAL,'citations':[],'retrieved':retrieved,'latency_ms':round((time.perf_counter()-started)*1000,2),'usage':None,'session_id':sid,'trace_id':trace_id}
-    context='\n\n'.join(f"[SOURCE: {d.metadata.get('source')} | CHUNK: {d.metadata.get('chunk_index')} | START: {d.metadata.get('start_index')} ]\n{d.page_content}" for d in docs)
-    prompt=f"""You are a source-grounded developer knowledge assistant. Answer only if the evidence below directly supports the answer. If evidence is insufficient, reply exactly: {REFUSAL}
-Return only the final answer in one concise sentence (at most 35 words). Do not show analysis, reasoning, or repeat the question. Cite factual claims using a source marker exactly as shown, such as [SOURCE: /path/file.md]. Do not invent sources or facts.
-<EVIDENCE>\n{context}\n</EVIDENCE>\nQuestion: {query}"""
-    model=ChatOllama(model=settings.llm_model,base_url=settings.ollama_base_url,temperature=0,num_ctx=settings.num_ctx,num_predict=512,reasoning=False)
-    config={'callbacks':callbacks,'tags':['devmentor-rag','hybrid','qwen3-4b'],'metadata':{**trace_metadata,'retrieved_sources':[d['source'] for d in retrieved],'retrieved_chunks':retrieved}}
-    response=model.invoke(prompt,config=config)
+        result=run_query(query)
     trace_id=_flush_trace(handler)
-    usage=getattr(response,'usage_metadata',None)
-    text=str(response.content).strip()
-    # Qwen3 can spend its output budget narrating analysis. Keep the user-facing
-    # answer grounded and concise by selecting relevant source sentences.
-    analysis_style=text.lower().startswith(('we are given','we need to','let me analyze','first, let'))
-    missing_requested_constant='constant' in query.lower() and '60' not in text
-    if analysis_style or missing_requested_constant:
-        extracted,refs=_grounded_extract(query,docs)
-        if extracted:
-            text=extracted
-            trace_id=_flush_trace(handler)
-            return {'answer':text,'citations':refs,'retrieved':retrieved,'latency_ms':round((time.perf_counter()-started)*1000,2),'usage':usage,'session_id':sid,'trace_id':trace_id}
-    # Report only citations the model actually emitted, and only when they
-    # exactly match a retrieved source path.
-    citations=list(dict.fromkeys(source for source in (d['source'] for d in retrieved)
-        if source and (source in text or Path(source).name in text)))
-    return {'answer':text,'citations':citations,'retrieved':retrieved,'latency_ms':round((time.perf_counter()-started)*1000,2),'usage':usage,'session_id':sid,'trace_id':trace_id}
+    result.update({'latency_ms':round((time.perf_counter()-started)*1000,2),
+                   'session_id':sid,'trace_id':trace_id})
+    return result
 
 def clear_owner_documents(owner_id: str) -> int:
     """Remove one workspace's vectors and uploaded files; shared docs are untouched."""

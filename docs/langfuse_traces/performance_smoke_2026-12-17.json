@@ -32,7 +32,7 @@
   ],
   "notes": [
     "The query returned four retrieved chunks and local Ollama token usage.",
-    "The Langfuse API did not expose token usage for these observations.",
+    "This historical export did not request Langfuse's usage field group, so its observation payload cannot establish whether usage was recorded. A later academic dataset export explicitly requested usage and verified numeric input, output, and total token counts for 14 Qwen3 generations.",
     "No prompts, responses, or credentials are included in this export."
   ]
 }

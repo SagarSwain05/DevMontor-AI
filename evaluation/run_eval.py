@@ -40,7 +40,9 @@ def score_case(case,k=4):
         a=norm(output['answer']); exp=norm(case['expected_answer'])
         relevance=len(a&exp)/max(1,len(exp))
     return {'id':case['id'],'question':case['question'],'expected_source':expected,'retrieved_sources':sources,'citations':[Path(x).name for x in output['citations']],'retrieval_recall':recall,'reciprocal_rank':rr,'citation_correct':bool(citation_ok and valid_metadata),'answer_relevance':round(relevance,4),'refusal_correct':bool(refusal) if case['expected_behavior']=='refuse' else None,'latency_ms':output['latency_ms'],'answer':sanitize_answer(output['answer']),'pass':bool(recall and citation_ok and (refusal if case['expected_behavior']=='refuse' else relevance>=0.5))}
-def main():
+def main(output_dir: Path | None = None):
+    output_dir = Path(output_dir) if output_dir else ROOT/'evaluation'
+    output_dir.mkdir(parents=True, exist_ok=True)
     docs=sorted(p for p in DATA.iterdir() if p.suffix.lower() in {'.txt','.md','.py'})
     ingest_documents(docs)
     rows=[]
@@ -49,11 +51,11 @@ def main():
         print(f"[{i}/{len(CASES)}] {c['id']} recall={row['retrieval_recall']} citation={row['citation_correct']} relevance={row['answer_relevance']} refuse={row['refusal_correct']} latency={row['latency_ms']}ms")
     n=len(rows); metrics={'cases':n,'retrieval_recall_at_4':sum(r['retrieval_recall'] for r in rows)/n,'mrr':sum(r['reciprocal_rank'] for r in rows)/n,'source_citation_correctness':sum(r['citation_correct'] for r in rows)/n,'answer_relevance':sum(r['answer_relevance'] for r in rows)/n,'refusal_accuracy':sum(r['refusal_correct'] for r in rows if r['refusal_correct'] is not None)/max(1,sum(r['refusal_correct'] is not None for r in rows)),'overall_pass_rate':sum(r['pass'] for r in rows)/n,'mean_latency_ms':sum(r['latency_ms'] for r in rows)/n}
     result={'model':settings.llm_model,'embedding_model':settings.embedding_model,'metrics':metrics,'results':rows}
-    (ROOT/'evaluation/results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (output_dir/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     report=['# Evaluation report','',f"Dataset: {n} cases. Model: `{settings.llm_model}`; embeddings: `{settings.embedding_model}`.",'','## Metrics','', '| Metric | Score |','|---|---:|']
     report += [f"| {k} | {v:.3f} |" for k,v in metrics.items()]
     report += ['', '## Per-case outcomes','', '| ID | Category | Recall | Citation | Relevance | Refusal | Pass |','|---|---|---:|---|---:|---|---|']
     report += [f"| {c['id']} | {c['category']} | {r['retrieval_recall']:.0f} | {r['citation_correct']} | {r['answer_relevance']:.2f} | {r['refusal_correct']} | {r['pass']} |" for c,r in zip(CASES,rows)]
-    (ROOT/'evaluation/report.md').write_text('\n'.join(report)+'\n')
+    (output_dir/'report.md').write_text('\n'.join(report)+'\n')
     print(json.dumps(metrics,indent=2))
 if __name__=='__main__':main()

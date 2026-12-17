@@ -1,0 +1,218 @@
+{
+  "dataset": "devmentor-ai-academic-rag-15",
+  "experiment_id": "115eeb1697de563d",
+  "experiment_url": "https://us.cloud.langfuse.com",
+  "case_count": 15,
+  "items": [
+    {
+      "case_id": "e15",
+      "trace_id": "d4aba10412f145f8a156a9c9e06e70ac",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 1388.55
+      },
+      "latency_ms": 1388.55
+    },
+    {
+      "case_id": "e14",
+      "trace_id": "bec778a87e6a44f08afd114f20ff9d15",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 15571.29
+      },
+      "latency_ms": 15571.29
+    },
+    {
+      "case_id": "e13",
+      "trace_id": "0163aa2192884870b3bf2580f0058ee8",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16547.38
+      },
+      "latency_ms": 16547.38
+    },
+    {
+      "case_id": "e12",
+      "trace_id": "c0f38bb5db154c94b812ea4cd5a005b5",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8666666666666667,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16737.16
+      },
+      "latency_ms": 16737.16
+    },
+    {
+      "case_id": "e11",
+      "trace_id": "9c0dac55fa944bfb8bec3e0febfe6794",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.9090909090909091,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16552.97
+      },
+      "latency_ms": 16552.97
+    },
+    {
+      "case_id": "e10",
+      "trace_id": "a610c3fc2d074c15b5005d34014a9bb4",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.7857142857142857,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16172.56
+      },
+      "latency_ms": 16172.56
+    },
+    {
+      "case_id": "e09",
+      "trace_id": "0af0b819825f47e7bd47b567e55fda09",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16813.33
+      },
+      "latency_ms": 16813.33
+    },
+    {
+      "case_id": "e08",
+      "trace_id": "e8b5adcfa69a414c99b8b1b68a5285ce",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.7647058823529411,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16558.23
+      },
+      "latency_ms": 16558.23
+    },
+    {
+      "case_id": "e07",
+      "trace_id": "3747a2f0501b4ca58578663e138d2eec",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 13678.07
+      },
+      "latency_ms": 13678.07
+    },
+    {
+      "case_id": "e06",
+      "trace_id": "df0af5350a55488795dbbf95e203d7ab",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8461538461538461,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 22236.04
+      },
+      "latency_ms": 22236.04
+    },
+    {
+      "case_id": "e05",
+      "trace_id": "2891948f44cf4bf7ba4dd90c3bb98656",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 20871.22
+      },
+      "latency_ms": 20871.22
+    },
+    {
+      "case_id": "e04",
+      "trace_id": "1121e808a56e468a894e6b7dd9d9f10d",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.46153846153846156,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 0.0,
+        "latency_ms": 22001.86
+      },
+      "latency_ms": 22001.86
+    },
+    {
+      "case_id": "e03",
+      "trace_id": "f2f6d37ad88c4046b6f45db65f47e325",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8461538461538461,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 21703.52
+      },
+      "latency_ms": 21703.52
+    },
+    {
+      "case_id": "e02",
+      "trace_id": "8e32c70103354cbfb4aca64db5b609d0",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 22181.78
+      },
+      "latency_ms": 22181.78
+    },
+    {
+      "case_id": "e01",
+      "trace_id": "cd279d447712402eacf58e20cf211447",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 20058.04
+      },
+      "latency_ms": 20058.04
+    }
+  ]
+}

@@ -4,6 +4,8 @@ Your AI-powered coding mentor.
 
 DevMentor-AI helps developers review code, understand projects, and learn with a local hybrid knowledge assistant — built with Python and Reflex.
 
+**Academic track: Retrieval-Augmented Generation (RAG).** The assignment implementation is a **Hybrid RAG orchestration pattern**: Ollama embeddings + persistent Chroma vector search and BM25 lexical search are fused with Reciprocal Rank Fusion (RRF), then Qwen3 4B generates answers from cited evidence or refuses unsupported questions.
+
 **Problem it addresses:** developers often need to switch between static-analysis tools, code execution, repository context, and general-purpose chat to understand a codebase. DevMentor-AI brings those workflows into one developer workspace, with grounded local RAG for reusable project knowledge.
 
 The workspace supports Python, JavaScript, and TypeScript execution; other languages can be edited and analyzed, but are not executed by the built-in runner.
@@ -60,6 +62,12 @@ The workspace supports Python, JavaScript, and TypeScript execution; other langu
 
 ```
 DevMentor-AI/
+├── data/                     # Public academic sample queries and provenance
+├── src/                      # Thin academic entry points; no duplicate pipeline
+│   ├── config.py             # Re-exports the canonical codementor RAG settings
+│   ├── prompts.py            # Versioned grounded prompt used by RAG
+│   ├── app.py                # Launches the existing Reflex application
+│   └── rag/                  # Ingestion and query compatibility commands
 ├── codementor/
 │   ├── components/             # Workspace, chat, explorer, navigation and panels
 │   ├── pages/                  # Home, analyze, history, about and settings routes
@@ -70,7 +78,16 @@ DevMentor-AI/
 │   ├── styles/custom.css       # Global and responsive workspace styles
 │   ├── chat_scroll.js           # Chat auto-scroll
 │   └── resize_panel.js          # Bottom panel resizing
-├── evaluation/                 # Ground-truth dataset, runner and actual results
+├── evaluation/               # Canonical 15-case ground-truth set and local runner
+├── eval/                     # Required academic paths; dataset/failure use symlinks
+│   ├── run_eval.py            # Writes fresh results into eval/
+│   └── run_langfuse_eval.py   # Actual Langfuse Dataset experiment command
+├── docs/                     # Demo, checklist, Caddy and sanitized Langfuse evidence
+├── scripts/                  # Dev launcher, prompt sync and trace export
+├── tests/                    # Backend and academic entry-point tests
+├── alembic/                  # Checked-in database migration environment
+├── Dockerfile
+├── docker-compose.yml
 ├── rxconfig.py                 # Reflex configuration; local API URL by default
 ├── requirements.txt
 └── .env.example
@@ -111,8 +128,8 @@ Recent macOS DiagnosticReports showed repeated Python 3.14.0 `SIGABRT` exits on 
 ## Local Setup
 
 ```bash
-# 1. Clone the repo
-git clone https://github.com/SagarSwain05/CodeMentor-AI DevMentor-AI
+# 1. Clone the repository (after the release branch is published)
+git clone --branch rag-mini-project https://github.com/saanvi-sahoo/DevMentor-AI.git DevMentor-AI
 cd DevMentor-AI
 
 # 2. Install dependencies in a project-local environment
@@ -262,6 +279,8 @@ For local development, keep the current startup command below; public mode stays
 
 The assignment RAG implementation is isolated in `codementor/rag_lab/` and keeps the existing code review, GitHub repository import, and legacy assistant available. The AI chat sidebar has a **RAG** toggle. When enabled, chat uses the local knowledge index; uploading `.txt`, `.md`, or `.py` files through the existing file explorer saves and indexes them. Turn RAG off to return to the original assistant flow.
 
+This capstone retains **Reflex** because it is the existing application framework and provides the complete code-review workspace, state/events, responsive panels, and private workspace integration. `src/app.py` launches that same application. Streamlit and Gradio were not added because that would create a competing UI and duplicate functionality. **Instructor approval is required if the course checklist explicitly mandates Streamlit/Gradio rather than allowing the existing Reflex application.**
+
 ### Architecture
 
 - **Ingestion:** LangChain `RecursiveCharacterTextSplitter` adds overlap and source, filename, language, document type, start offset, and chunk index metadata.
@@ -273,7 +292,7 @@ The assignment RAG implementation is isolated in `codementor/rag_lab/` and keeps
 
 ### Setup and run
 
-Use Python 3.12+ and an existing Ollama installation. From the repository root:
+Use Python **3.14** (the validated project/Docker runtime), an existing Ollama installation, and the `qwen3:4b` and `nomic-embed-text` models. Python 3.12 dependency installation was not validated in this workspace. From the repository root:
 
 ```bash
 python3 -m venv .venv
@@ -288,6 +307,14 @@ ollama pull nomic-embed-text
 
 If those Ollama models are already installed, skip the `ollama pull` commands. The application uses `http://127.0.0.1:11434` by default and does not start another Ollama server. Existing project dependencies install Reflex; `scripts/run_dev.py` starts the existing DevMentor-AI application with the RAG toggle and prevents a second development instance from sharing `.web` and `.states`.
 
+After prerequisites, dependency installation, `.env` configuration, and model pulls, the reproducible single-command launch is `.venv/bin/python src/app.py` (equivalent to `.venv/bin/python scripts/run_dev.py`).
+
+### Dataset provenance, chunking, and prompt
+
+The academic corpus is five short, project-authored synthetic documents under `codementor/rag_lab/data/` (Python async, Chroma persistence, hybrid search, security, and testing). The corpus and `data/sample_queries.json` are released as CC0 1.0; provenance is recorded in `data/README.md`. No third-party corpus is copied, and no user uploads/history are included. Ingestion uses `RecursiveCharacterTextSplitter` with **850-character chunks and 120-character overlap**, stable content-derived chunk IDs, source/filename/language/document-type/chunk/start-offset metadata, `OllamaEmbeddings(nomic-embed-text)`, and persistent Chroma under `data/chroma`. A dry split of these current five short sample files produces **5 chunks**; this was not an embedding/index write. The ingestion command reports the actual indexed count when Ollama is reachable. `src/rag/ingest.py` delegates only to the existing idempotent implementation.
+
+`src/config.py` re-exports the canonical `codementor.rag_lab.config.settings` values: `qwen3:4b`, `nomic-embed-text`, Ollama base URL, and `num_ctx=8192`. `src/prompts.py` owns prompt `devmentor-rag-grounded-answer` version `v1`; the existing pipeline consumes this prompt. If Langfuse is configured, synchronize the public academic prompt with `.venv/bin/python scripts/sync_langfuse_prompts.py`.
+
 ### Environment
 
 `.env.example` documents the local model and optional Langfuse variables. Keep credentials only in the local, git-ignored `.env`; do not commit it. Langfuse is optional: leave `LANGFUSE_ENABLED=false` for local-only use. For Cloud set the host to your region URL; for self-hosting use your instance base URL. Set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` locally. Never paste actual credentials into source code or documentation.
@@ -298,7 +325,12 @@ If those Ollama models are already installed, skip the `ollama pull` commands. T
 .venv/bin/python -m codementor.rag_lab.ingest
 .venv/bin/python -m codementor.rag_lab.test_e2e
 .venv/bin/python -m evaluation.run_eval
+.venv/bin/python src/rag/ingest.py
+.venv/bin/python -m eval.run_eval
+.venv/bin/python -m eval.run_langfuse_eval
 ```
+
+The first three commands above are the established project commands. The required academic aliases do not implement another RAG path: `eval/dataset.json` and `eval/failure_case.md` are symlinks to the canonical files under `evaluation/`; `eval/run_eval.py` delegates to the existing runner and writes the fresh report and result in `eval/`.
 
 `evaluation/dataset.json` contains 15 deterministic ground-truth cases. The latest full run used Qwen3 4B and nomic-embed-text:
 
@@ -310,21 +342,27 @@ If those Ollama models are already installed, skip the `ollama pull` commands. T
 | Deterministic answer relevance | 0.919 |
 | Refusal accuracy | 1.000 |
 | Overall pass rate | 1.000 (15/15) |
-| Mean latency | 22,680.3 ms |
+| Mean latency | 21,847.1 ms |
 
-The privacy-isolation pass reran all 15 cases using Qwen3 4B, nomic-embed-text, and a fresh temporary Chroma index; all 15 passed. Its aggregate metrics are recorded in `evaluation/privacy_isolation_metrics.json`. The existing case-level `evaluation/results.json` and `evaluation/report.md` remain from the earlier full run and were not overwritten. The observed generation/scoring failures and fixes are documented in `evaluation/failure_case.md`.
+Fresh local run on 2026-12-18: Qwen3 4B + nomic-embed-text, the 15 public cases, and a new temporary Chroma index. All 15 passed. The fresh case-level report/results are in `eval/report.md` and `eval/results.json`; the older `evaluation/results.json` and `evaluation/report.md` were preserved.
 
-The privacy-isolation regression run on 2026-12-17 passed **60 unit tests** and also passed Python compilation, `pip check`, Reflex dry compilation, and `git diff --check`. During final release preparation on 2026-12-18, the complete current suite passed **74 unit tests**; Python compilation, `pip check`, `git diff --check`, and the current Alembic migration status also passed. A production-mode ARM64 Docker image built and passed an isolated smoke test: the container became healthy, `/healthz` returned `{"status":"ok"}`, and `/` returned HTTP 200 with the home page rendered in a headless browser. This is local container validation only; no public deployment was performed. Audit and model ownership migrations were verified on temporary database copies; existing application and Chroma data were preserved. Browser interaction with the new Privacy & Storage controls was not verified in the privacy-isolation pass.
+The privacy-isolation pass also reran all 15 cases with a fresh temporary Chroma index; its aggregates remain in `evaluation/privacy_isolation_metrics.json`. The current final container uses `DEVMENTOR_MAX_CONCURRENT_INFERENCE=1` on the 2-OCPU class machine; local development defaults are unchanged. An explicitly configured fallback is `OLLAMA_MODEL=qwen2.5-coder:1.5b` after pulling that model. It is not the default; the earlier optimizer benchmark found its complete-source output less reliable than Qwen3 4B.
+
+The privacy-isolation regression run on 2026-12-17 passed **60 unit tests**. Release preparation passed **74**. This academic compliance pass passed **84 automated tests**, Python compilation, `pip check`, and `git diff --check`. Reflex migration status remains current. A production-mode ARM64 Docker image previously built and passed an isolated smoke test: the container became healthy, `/healthz` returned `{"status":"ok"}`, and `/` returned HTTP 200 with the home page rendered in a headless browser. This is local container validation only; no public deployment was performed. Existing application and Chroma data were preserved.
 
 ### Langfuse verification
 
-A live query was read back through Langfuse's observations API. The dashboard-verified trace (`7c9c56bd87a04cefb300809ae7c8b335`) contained `ChatOllama`, `BM25Retriever`, `VectorStoreRetriever`, and `hybrid_retriever` observations tied to session `devmentor-trace-smoke`. Sanitized evidence: `docs/langfuse_traces/performance_smoke_2026-12-17.json`; an earlier trace is in `verified_trace.json`. A final live smoke query completed with trace ID `f619147b15bc4ee9b476ddc293f151d7`; this run returned the ID from the Langfuse callback, but its observation tree was not re-exported. The Ollama response provided token usage locally, but the previously read Langfuse observations did not return token usage.
+A genuine Langfuse Dataset experiment ran all 15 public cases (dataset `devmentor-ai-academic-rag-15`, experiment ID `5dfa1e8ece1b66bc`). Locate it in the configured Langfuse dashboard under that dataset/run name. Its scores were Recall@4 **1.000**, MRR **1.000**, citation correctness **1.000**, deterministic answer relevance **0.919**, refusal accuracy **1.000**, overall pass **1.000 (15/15)**, and mean answer latency **16,835.8 ms**. The corrected e04 scorer result and initial failure are documented in `evaluation/failure_case.md`.
+
+The Langfuse 5.3.0 `CallbackHandler` delivered 15 trace trees with `devmentor_rag_query`, `hybrid_retriever`, `BM25Retriever`, `VectorStoreRetriever`, and (for 14 answerable queries) `ChatOllama` generation observations. Model metadata identifies `qwen3:4b`; session IDs, tags, stage latency, and numeric token usage were present on the real generation observations (14/14). One example recorded 179 input / 512 output / 691 total tokens. Sanitized exports at `docs/langfuse_traces/academic_dataset_run.json` include trace IDs, span names/parents, timings, model, session/tags, usage and scores, while omitting all inputs and outputs. The first actual run is retained at `docs/langfuse_traces/academic_dataset_run_115eeb1697de563d.json`. The canonical prompt synchronized to Langfuse Prompt Management as `devmentor-rag-grounded-answer` v1.
 
 ### Limitations
 
-The evaluation corpus is a small local sample, so its relevance threshold is not a general confidence calibration. The deterministic answer relevance metric uses token overlap and can undervalue good paraphrases. Cold model loads, larger files and slow local hardware can take considerably longer than the warm optimizer benchmark; its native HTTP request cannot be cancelled mid-inference, although stale results are discarded when the editor changes. Langfuse token usage was not present in the verified server-side observations, although local Ollama responses provide token usage where returned. Reflex `.states` cleanup `FileNotFoundError` was not reproducible; the inspected installation had no Python cleanup handler for that path. Use the single-instance launcher to prevent shared `.web`/`.states` collisions. Browser verification covered core editor, static analysis, recommendations, optimization preview/apply/revert, CFG, local repo scan, audit history, responsive resizing, RAG answers/refusals, and a public GitHub import with 5 scanned files and real findings. Browser upload was not exercised in this pass because the only available Reflex instance points at the user’s existing Chroma index; changing that would not meet the isolated-index requirement. Private GitHub import was not tested and would require the user to enter a token into the masked local UI field.
+The evaluation corpus is a small local sample, so its relevance threshold is not a general confidence calibration. Deterministic answer relevance uses token overlap and can undervalue good paraphrases. Cold model loads and larger files take longer; local native HTTP generation cannot be cancelled mid-inference, although stale optimization results are discarded. Langfuse scores are deterministic experiment evaluators, not an LLM judge. Reflex `.states` cleanup `FileNotFoundError` was not reproducible; use the single-instance launcher to prevent shared `.web`/`.states` collisions. Browser upload was not exercised in the earlier privacy-isolation pass because the available Reflex instance pointed at the user's existing Chroma index; authenticated private GitHub import remains untested.
 
 ### Security and privacy
+
+**Hosted-service disclosure:** A local installation runs static checks and local Ollama inference on the developer's machine. On a public/hosted deployment, code, uploaded documents, questions, and model inference are processed on the DevMentor-AI server. Visitors' browsers do not run the models. If a cloud AI provider is selected, the relevant code/query is sent to that configured provider. The public deployment should display this disclosure before accepting uploads.
 
 The backend creates a random anonymous workspace identity and stores it in a signed `HttpOnly`, `SameSite=Lax` cookie based on `REFLEX_SECRET_KEY`. Production HTTPS deployments receive the `Secure` cookie attribute. Reflex validates a `SessionToken` at the ASGI boundary; the workspace cookie is bound to that opaque session ID in `data/workspace_identity.sqlite3`. During Reflex's first socket connection, middleware also validates the framework's short-lived session-exchange token before binding it, covering the normal case where the socket opens before its cookie exchange finishes. State handlers resolve the owner from Reflex's verified `EventContext.session_token`, not request-local context or client state. This fixes the observed Analyze/History exception: Reflex processes events in a separate task, so the old ASGI `ContextVar` was not available to State handlers. Missing bindings fail closed, and a missing or tampered workspace cookie can be recovered from an already-bound verified Reflex session. The identity is never accepted from Reflex state, request parameters, IP addresses or browser fingerprints. It is not an account: clearing both the workspace and Reflex session cookies or changing browser profiles can prevent access to that workspace, while people sharing one browser profile share its workspace.
 
@@ -345,3 +383,11 @@ GitHub public imports retrieve source over verified HTTPS; a personal access tok
 - **GitHub SSL certificate verification:** use the project `.venv` and reinstall requirements so the pinned `certifi` trust bundle is present. TLS hostname and certificate checks remain enabled.
 - **Ollama unavailable or model missing:** verify `curl http://127.0.0.1:11434/api/tags`, then install `qwen3:4b` and `nomic-embed-text` only if missing. DevMentor-AI does not start a second Ollama daemon.
 - **Optimization timeout:** the original code remains in the editor. Retry after the model is warm or with a smaller file; output is never applied without preview and confirmation.
+
+### Capstone submission artifacts
+
+- **10-minute demonstration video:** `[add recorded video URL here — not recorded]`
+- **Live deployment:** `[add public HTTPS URL here — not deployed]`
+- Timed presentation plan: [`docs/demo_script.md`](docs/demo_script.md)
+- Requirement-to-file/evidence map: [`docs/submission_checklist.md`](docs/submission_checklist.md)
+- Academic compatibility entry points: `src/` and `eval/`; implementation remains canonical under `codementor/rag_lab/` and `evaluation/`.

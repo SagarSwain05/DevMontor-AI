@@ -1,0 +1,1 @@
+../codementor/rag_lab/data/chroma_persistence.txt

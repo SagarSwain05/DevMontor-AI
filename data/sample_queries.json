@@ -1,0 +1,7 @@
+[
+  {"question": "What does asyncio.gather do?", "expected_source": "python_async.md", "behavior": "answer"},
+  {"question": "Which exact search uses query terms to find API identifiers?", "expected_source": "rag_hybrid.md", "behavior": "answer"},
+  {"question": "What is the common RRF constant?", "expected_source": "rag_hybrid.md", "behavior": "answer"},
+  {"question": "What should happen after an access token is exposed?", "expected_source": "security.txt", "behavior": "answer"},
+  {"question": "What is the capital city of Atlantis?", "expected_source": null, "behavior": "refuse"}
+]

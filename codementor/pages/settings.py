@@ -297,7 +297,7 @@ def settings() -> rx.Component:
                                 rx.text("Private anonymous browser workspace active",
                                         font_size="13px", font_weight="600",
                                         color=COLORS["text_primary"]),
-                                rx.text("Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie. This is not an account: clearing cookies or changing browser profiles changes workspace access. People sharing one browser profile share its workspace.",
+                                rx.text("Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie. On the hosted service, code, files, questions and model inference are processed on the DevMentor-AI server, not your device. This is not an account: clearing cookies or changing browser profiles changes workspace access. People sharing one browser profile share its workspace.",
                                         font_size="12px", color=COLORS["text_muted"],
                                         line_height="1.55"),
                                 spacing="1", align="start", flex="1",

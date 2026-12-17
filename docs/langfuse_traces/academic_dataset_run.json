@@ -1,0 +1,1563 @@
+{
+  "dataset": "devmentor-ai-academic-rag-15",
+  "experiment_id": "5dfa1e8ece1b66bc",
+  "experiment_url": "https://us.cloud.langfuse.com",
+  "case_count": 15,
+  "content_exported": false,
+  "traces": [
+    {
+      "case_id": "e15",
+      "trace_id": "4e547e095dad40f2bf275255a754aa17",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 1719.37
+      },
+      "observations": [
+        {
+          "id": "07ea8eb5c84a935f",
+          "parent_observation_id": "9dce76a7d59bb8b8",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:21.830000+00:00",
+          "end_time": "2026-12-17T21:03:21.831000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e15",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "998c6b6a58de4bb8",
+          "parent_observation_id": "9dce76a7d59bb8b8",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:21.772000+00:00",
+          "end_time": "2026-12-17T21:03:21.829000+00:00",
+          "latency_seconds": 0.057,
+          "model": "",
+          "session_id": "academic-eval-e15",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "9dce76a7d59bb8b8",
+          "parent_observation_id": "989d853d5e09319e",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:21.770000+00:00",
+          "end_time": "2026-12-17T21:03:21.832000+00:00",
+          "latency_seconds": 0.062,
+          "model": "",
+          "session_id": "academic-eval-e15",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "989d853d5e09319e",
+          "parent_observation_id": "a9d7e8d1296fde9e",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:21.769000+00:00",
+          "end_time": "2026-12-17T21:03:21.874000+00:00",
+          "latency_seconds": 0.105,
+          "model": "",
+          "session_id": "academic-eval-e15",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e14",
+      "trace_id": "9d6950f4ca5949ceb2e4d9d160a3ef40",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 18586.49
+      },
+      "observations": [
+        {
+          "id": "b48a35fe603fb98f",
+          "parent_observation_id": "6bf579bb3ad26d36",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:03:23.573000+00:00",
+          "end_time": "2026-12-17T21:03:41.722000+00:00",
+          "latency_seconds": 18.149,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e14",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 179,
+            "output": 512,
+            "total": 691
+          }
+        },
+        {
+          "id": "38e74088489cb5e8",
+          "parent_observation_id": "a2ad2de3097501fe",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:23.513000+00:00",
+          "end_time": "2026-12-17T21:03:23.513000+00:00",
+          "latency_seconds": null,
+          "model": "",
+          "session_id": "academic-eval-e14",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "fd81166690bf0a8f",
+          "parent_observation_id": "a2ad2de3097501fe",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:23.458000+00:00",
+          "end_time": "2026-12-17T21:03:23.512000+00:00",
+          "latency_seconds": 0.054,
+          "model": "",
+          "session_id": "academic-eval-e14",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a2ad2de3097501fe",
+          "parent_observation_id": "6bf579bb3ad26d36",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:23.457000+00:00",
+          "end_time": "2026-12-17T21:03:23.513000+00:00",
+          "latency_seconds": 0.056,
+          "model": "",
+          "session_id": "academic-eval-e14",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "6bf579bb3ad26d36",
+          "parent_observation_id": "63fb146f3a5d7de1",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:23.456000+00:00",
+          "end_time": "2026-12-17T21:03:41.726000+00:00",
+          "latency_seconds": 18.27,
+          "model": "",
+          "session_id": "academic-eval-e14",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e13",
+      "trace_id": "950486df5f6f407e91c873dc4cf4061e",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16624.64
+      },
+      "observations": [
+        {
+          "id": "14a16f7d54f1fd83",
+          "parent_observation_id": "c9a49577cb2b44eb",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:03:42.249000+00:00",
+          "end_time": "2026-12-17T21:03:58.369000+00:00",
+          "latency_seconds": 16.12,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e13",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 454,
+            "output": 512,
+            "total": 966
+          }
+        },
+        {
+          "id": "0a3dd0506085b92b",
+          "parent_observation_id": "6c882d15efb2eecb",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:42.192000+00:00",
+          "end_time": "2026-12-17T21:03:42.194000+00:00",
+          "latency_seconds": 0.002,
+          "model": "",
+          "session_id": "academic-eval-e13",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "0836202493417e2c",
+          "parent_observation_id": "6c882d15efb2eecb",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:42.080000+00:00",
+          "end_time": "2026-12-17T21:03:42.191000+00:00",
+          "latency_seconds": 0.111,
+          "model": "",
+          "session_id": "academic-eval-e13",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "6c882d15efb2eecb",
+          "parent_observation_id": "c9a49577cb2b44eb",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:42.053000+00:00",
+          "end_time": "2026-12-17T21:03:42.194000+00:00",
+          "latency_seconds": 0.141,
+          "model": "",
+          "session_id": "academic-eval-e13",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "c9a49577cb2b44eb",
+          "parent_observation_id": "601094fe2bcd083a",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:42.052000+00:00",
+          "end_time": "2026-12-17T21:03:58.370000+00:00",
+          "latency_seconds": 16.318,
+          "model": "",
+          "session_id": "academic-eval-e13",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e12",
+      "trace_id": "ca0ef9e10b2644a786d46ff2b7ef7b7b",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8666666666666667,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 17078.79
+      },
+      "observations": [
+        {
+          "id": "9c843df382a0b8a0",
+          "parent_observation_id": "6f256aaa131923fa",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:03:58.798000+00:00",
+          "end_time": "2026-12-17T21:04:15.398000+00:00",
+          "latency_seconds": 16.6,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e12",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 509,
+            "output": 512,
+            "total": 1021
+          }
+        },
+        {
+          "id": "13a5449f323e1f1f",
+          "parent_observation_id": "084b18030ecdc039",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:58.754000+00:00",
+          "end_time": "2026-12-17T21:03:58.755000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e12",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a46ebc6e0d83fd25",
+          "parent_observation_id": "084b18030ecdc039",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:03:58.684000+00:00",
+          "end_time": "2026-12-17T21:03:58.753000+00:00",
+          "latency_seconds": 0.069,
+          "model": "",
+          "session_id": "academic-eval-e12",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "6f256aaa131923fa",
+          "parent_observation_id": "834f8d03e2dd51d3",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:58.681000+00:00",
+          "end_time": "2026-12-17T21:04:15.400000+00:00",
+          "latency_seconds": 16.719,
+          "model": "",
+          "session_id": "academic-eval-e12",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "084b18030ecdc039",
+          "parent_observation_id": "6f256aaa131923fa",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:03:58.681000+00:00",
+          "end_time": "2026-12-17T21:03:58.755000+00:00",
+          "latency_seconds": 0.074,
+          "model": "",
+          "session_id": "academic-eval-e12",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e11",
+      "trace_id": "89a3e1a60c80414da2a028cb389f36f2",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.9090909090909091,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16465.25
+      },
+      "observations": [
+        {
+          "id": "22e5a8e57fea8cc7",
+          "parent_observation_id": "4259b8721230e6ec",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:04:15.894000+00:00",
+          "end_time": "2026-12-17T21:04:31.838000+00:00",
+          "latency_seconds": 15.944,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e11",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 456,
+            "output": 512,
+            "total": 968
+          }
+        },
+        {
+          "id": "63754e3f707a99b7",
+          "parent_observation_id": "a9df27ac51921a7a",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:15.837000+00:00",
+          "end_time": "2026-12-17T21:04:15.838000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e11",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "3c6823f1668ff5cb",
+          "parent_observation_id": "a9df27ac51921a7a",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:15.780000+00:00",
+          "end_time": "2026-12-17T21:04:15.836000+00:00",
+          "latency_seconds": 0.056,
+          "model": "",
+          "session_id": "academic-eval-e11",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a9df27ac51921a7a",
+          "parent_observation_id": "4259b8721230e6ec",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:15.776000+00:00",
+          "end_time": "2026-12-17T21:04:15.838000+00:00",
+          "latency_seconds": 0.062,
+          "model": "",
+          "session_id": "academic-eval-e11",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "4259b8721230e6ec",
+          "parent_observation_id": "9ff2960c80b0d1ea",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:15.774000+00:00",
+          "end_time": "2026-12-17T21:04:31.840000+00:00",
+          "latency_seconds": 16.066,
+          "model": "",
+          "session_id": "academic-eval-e11",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e10",
+      "trace_id": "547c4b16ae2a4149a7ae887f30117ef5",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.7857142857142857,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16177.17
+      },
+      "observations": [
+        {
+          "id": "3d2278758a937e6b",
+          "parent_observation_id": "23b0ed9412cfad26",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:04:32.382000+00:00",
+          "end_time": "2026-12-17T21:04:48.115000+00:00",
+          "latency_seconds": 15.733,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e10",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 332,
+            "output": 512,
+            "total": 844
+          }
+        },
+        {
+          "id": "30796ccd13b2de5b",
+          "parent_observation_id": "79ce88aed5c7e495",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:32.316000+00:00",
+          "end_time": "2026-12-17T21:04:32.317000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e10",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a1d2e3b229d65399",
+          "parent_observation_id": "79ce88aed5c7e495",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:32.252000+00:00",
+          "end_time": "2026-12-17T21:04:32.316000+00:00",
+          "latency_seconds": 0.064,
+          "model": "",
+          "session_id": "academic-eval-e10",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "79ce88aed5c7e495",
+          "parent_observation_id": "23b0ed9412cfad26",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:32.246000+00:00",
+          "end_time": "2026-12-17T21:04:32.317000+00:00",
+          "latency_seconds": 0.071,
+          "model": "",
+          "session_id": "academic-eval-e10",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "23b0ed9412cfad26",
+          "parent_observation_id": "5a4c8d77c9dc27c6",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:32.245000+00:00",
+          "end_time": "2026-12-17T21:04:48.117000+00:00",
+          "latency_seconds": 15.872,
+          "model": "",
+          "session_id": "academic-eval-e10",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e09",
+      "trace_id": "af58e44d4d4b4b9b98280c171a92bafa",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16676.69
+      },
+      "observations": [
+        {
+          "id": "7658c609eabc1f4d",
+          "parent_observation_id": "51808ef414b9ef9b",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:04:48.551000+00:00",
+          "end_time": "2026-12-17T21:05:04.758000+00:00",
+          "latency_seconds": 16.207,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e09",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 505,
+            "output": 512,
+            "total": 1017
+          }
+        },
+        {
+          "id": "9d12cf5bf7959569",
+          "parent_observation_id": "4a19dbd1e13dfc8a",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:48.488000+00:00",
+          "end_time": "2026-12-17T21:04:48.488000+00:00",
+          "latency_seconds": null,
+          "model": "",
+          "session_id": "academic-eval-e09",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "98ab666266c0a12d",
+          "parent_observation_id": "4a19dbd1e13dfc8a",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:04:48.432000+00:00",
+          "end_time": "2026-12-17T21:04:48.487000+00:00",
+          "latency_seconds": 0.055,
+          "model": "",
+          "session_id": "academic-eval-e09",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "4a19dbd1e13dfc8a",
+          "parent_observation_id": "51808ef414b9ef9b",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:48.430000+00:00",
+          "end_time": "2026-12-17T21:04:48.489000+00:00",
+          "latency_seconds": 0.059,
+          "model": "",
+          "session_id": "academic-eval-e09",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "51808ef414b9ef9b",
+          "parent_observation_id": "f399376027064c9e",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:04:48.429000+00:00",
+          "end_time": "2026-12-17T21:05:04.759000+00:00",
+          "latency_seconds": 16.33,
+          "model": "",
+          "session_id": "academic-eval-e09",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e08",
+      "trace_id": "90c80188e3ad4f3aa6e3d71ced9bf41f",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.7647058823529411,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 16206.86
+      },
+      "observations": [
+        {
+          "id": "0e34b93bc910e29e",
+          "parent_observation_id": "3e09750a8f469b2c",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:05:05.239000+00:00",
+          "end_time": "2026-12-17T21:05:20.978000+00:00",
+          "latency_seconds": 15.739,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e08",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 511,
+            "output": 512,
+            "total": 1023
+          }
+        },
+        {
+          "id": "d3a19b980a11fa2d",
+          "parent_observation_id": "e509be24338a1886",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:05.169000+00:00",
+          "end_time": "2026-12-17T21:05:05.170000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e08",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a2a369737bb167d8",
+          "parent_observation_id": "e509be24338a1886",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:05.115000+00:00",
+          "end_time": "2026-12-17T21:05:05.169000+00:00",
+          "latency_seconds": 0.054,
+          "model": "",
+          "session_id": "academic-eval-e08",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "e509be24338a1886",
+          "parent_observation_id": "3e09750a8f469b2c",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:05.112000+00:00",
+          "end_time": "2026-12-17T21:05:05.171000+00:00",
+          "latency_seconds": 0.059,
+          "model": "",
+          "session_id": "academic-eval-e08",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "3e09750a8f469b2c",
+          "parent_observation_id": "5ef187b0daf13ec8",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:05.112000+00:00",
+          "end_time": "2026-12-17T21:05:20.981000+00:00",
+          "latency_seconds": 15.869,
+          "model": "",
+          "session_id": "academic-eval-e08",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e07",
+      "trace_id": "fb65ae3d5c2d43a2b609f3ecec3cbbdf",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 12440.53
+      },
+      "observations": [
+        {
+          "id": "df1fc09be247a349",
+          "parent_observation_id": "964418246bcc1183",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:05:21.447000+00:00",
+          "end_time": "2026-12-17T21:05:33.439000+00:00",
+          "latency_seconds": 11.992,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e07",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 473,
+            "output": 364,
+            "total": 837
+          }
+        },
+        {
+          "id": "87e1084c6a29398b",
+          "parent_observation_id": "4f9be9c800bd3c75",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:21.385000+00:00",
+          "end_time": "2026-12-17T21:05:21.386000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e07",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "c54e2770f355e15e",
+          "parent_observation_id": "4f9be9c800bd3c75",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:21.331000+00:00",
+          "end_time": "2026-12-17T21:05:21.384000+00:00",
+          "latency_seconds": 0.053,
+          "model": "",
+          "session_id": "academic-eval-e07",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "4f9be9c800bd3c75",
+          "parent_observation_id": "964418246bcc1183",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:21.327000+00:00",
+          "end_time": "2026-12-17T21:05:21.386000+00:00",
+          "latency_seconds": 0.059,
+          "model": "",
+          "session_id": "academic-eval-e07",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "964418246bcc1183",
+          "parent_observation_id": "1c900d6b65c7dbb2",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:21.326000+00:00",
+          "end_time": "2026-12-17T21:05:33.441000+00:00",
+          "latency_seconds": 12.115,
+          "model": "",
+          "session_id": "academic-eval-e07",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e06",
+      "trace_id": "95d5a8c0efb34739bf07e0babfa5a66e",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8461538461538461,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 18501.14
+      },
+      "observations": [
+        {
+          "id": "575dda0aa3dfda34",
+          "parent_observation_id": "2700bfa4d8f6ef2b",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:05:33.900000+00:00",
+          "end_time": "2026-12-17T21:05:51.923000+00:00",
+          "latency_seconds": 18.023,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e06",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 508,
+            "output": 512,
+            "total": 1020
+          }
+        },
+        {
+          "id": "823d46e6487b1b41",
+          "parent_observation_id": "1016ba74acd91545",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:33.838000+00:00",
+          "end_time": "2026-12-17T21:05:33.839000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e06",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "4d607b8448245901",
+          "parent_observation_id": "1016ba74acd91545",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:33.775000+00:00",
+          "end_time": "2026-12-17T21:05:33.837000+00:00",
+          "latency_seconds": 0.062,
+          "model": "",
+          "session_id": "academic-eval-e06",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "2700bfa4d8f6ef2b",
+          "parent_observation_id": "efe63dc7230a5471",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:33.772000+00:00",
+          "end_time": "2026-12-17T21:05:51.925000+00:00",
+          "latency_seconds": 18.153,
+          "model": "",
+          "session_id": "academic-eval-e06",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "1016ba74acd91545",
+          "parent_observation_id": "2700bfa4d8f6ef2b",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:33.772000+00:00",
+          "end_time": "2026-12-17T21:05:33.839000+00:00",
+          "latency_seconds": 0.067,
+          "model": "",
+          "session_id": "academic-eval-e06",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e05",
+      "trace_id": "f9d6d74a497a495abc673eac6cf302eb",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 18827.01
+      },
+      "observations": [
+        {
+          "id": "29a824664c7f8c99",
+          "parent_observation_id": "b69a66270dfe37fb",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:05:52.407000+00:00",
+          "end_time": "2026-12-17T21:06:10.721000+00:00",
+          "latency_seconds": 18.314,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e05",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 311,
+            "output": 512,
+            "total": 823
+          }
+        },
+        {
+          "id": "59271a283dec61c7",
+          "parent_observation_id": "08a1c4830ad03286",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:52.337000+00:00",
+          "end_time": "2026-12-17T21:05:52.338000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e05",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "40373216f46b9cb0",
+          "parent_observation_id": "08a1c4830ad03286",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:05:52.283000+00:00",
+          "end_time": "2026-12-17T21:05:52.337000+00:00",
+          "latency_seconds": 0.054,
+          "model": "",
+          "session_id": "academic-eval-e05",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "08a1c4830ad03286",
+          "parent_observation_id": "b69a66270dfe37fb",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:52.281000+00:00",
+          "end_time": "2026-12-17T21:05:52.339000+00:00",
+          "latency_seconds": 0.058,
+          "model": "",
+          "session_id": "academic-eval-e05",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "b69a66270dfe37fb",
+          "parent_observation_id": "52e8165d0e16f186",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:05:52.280000+00:00",
+          "end_time": "2026-12-17T21:06:10.722000+00:00",
+          "latency_seconds": 18.442,
+          "model": "",
+          "session_id": "academic-eval-e05",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e04",
+      "trace_id": "7eb5923c2abc4617bbda022ca1ade06b",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.7692307692307693,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 20771.26
+      },
+      "observations": [
+        {
+          "id": "e53511beda8f5411",
+          "parent_observation_id": "a9dbd224d6696b64",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:06:11.244000+00:00",
+          "end_time": "2026-12-17T21:06:31.498000+00:00",
+          "latency_seconds": 20.254,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e04",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 508,
+            "output": 512,
+            "total": 1020
+          }
+        },
+        {
+          "id": "cbf1643d194f39cd",
+          "parent_observation_id": "5e89d0655308b5ca",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:11.173000+00:00",
+          "end_time": "2026-12-17T21:06:11.174000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e04",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "1e7175f982de803b",
+          "parent_observation_id": "5e89d0655308b5ca",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:11.117000+00:00",
+          "end_time": "2026-12-17T21:06:11.172000+00:00",
+          "latency_seconds": 0.055,
+          "model": "",
+          "session_id": "academic-eval-e04",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "5e89d0655308b5ca",
+          "parent_observation_id": "a9dbd224d6696b64",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:11.115000+00:00",
+          "end_time": "2026-12-17T21:06:11.174000+00:00",
+          "latency_seconds": 0.059,
+          "model": "",
+          "session_id": "academic-eval-e04",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "a9dbd224d6696b64",
+          "parent_observation_id": "8d52784b16b1b100",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:11.114000+00:00",
+          "end_time": "2026-12-17T21:06:31.499000+00:00",
+          "latency_seconds": 20.385,
+          "model": "",
+          "session_id": "academic-eval-e04",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e03",
+      "trace_id": "99beae6e357a49c892716e1a1a0959ef",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 0.8461538461538461,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 21775.95
+      },
+      "observations": [
+        {
+          "id": "3a9493e117d1a16b",
+          "parent_observation_id": "ac70a01462986273",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:06:31.994000+00:00",
+          "end_time": "2026-12-17T21:06:53.357000+00:00",
+          "latency_seconds": 21.363,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e03",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 506,
+            "output": 512,
+            "total": 1018
+          }
+        },
+        {
+          "id": "1d68db84015444a3",
+          "parent_observation_id": "01d26ee6611b64db",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:31.942000+00:00",
+          "end_time": "2026-12-17T21:06:31.942000+00:00",
+          "latency_seconds": null,
+          "model": "",
+          "session_id": "academic-eval-e03",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "8b078b389cc50beb",
+          "parent_observation_id": "01d26ee6611b64db",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:31.889000+00:00",
+          "end_time": "2026-12-17T21:06:31.942000+00:00",
+          "latency_seconds": 0.053,
+          "model": "",
+          "session_id": "academic-eval-e03",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "01d26ee6611b64db",
+          "parent_observation_id": "ac70a01462986273",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:31.888000+00:00",
+          "end_time": "2026-12-17T21:06:31.943000+00:00",
+          "latency_seconds": 0.055,
+          "model": "",
+          "session_id": "academic-eval-e03",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "ac70a01462986273",
+          "parent_observation_id": "83c49b08e6798445",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:31.887000+00:00",
+          "end_time": "2026-12-17T21:06:53.358000+00:00",
+          "latency_seconds": 21.471,
+          "model": "",
+          "session_id": "academic-eval-e03",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e02",
+      "trace_id": "dd935bd719d246ebb858581786aeb856",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 20662.45
+      },
+      "observations": [
+        {
+          "id": "23e4d2414b825b72",
+          "parent_observation_id": "005fc081c6199c23",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:06:53.802000+00:00",
+          "end_time": "2026-12-17T21:07:13.977000+00:00",
+          "latency_seconds": 20.175,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e02",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 453,
+            "output": 512,
+            "total": 965
+          }
+        },
+        {
+          "id": "1a2fc8580f158b6f",
+          "parent_observation_id": "8b2bd7115b77abc2",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:53.731000+00:00",
+          "end_time": "2026-12-17T21:06:53.732000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e02",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "71cafd376dea9435",
+          "parent_observation_id": "8b2bd7115b77abc2",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:06:53.673000+00:00",
+          "end_time": "2026-12-17T21:06:53.730000+00:00",
+          "latency_seconds": 0.057,
+          "model": "",
+          "session_id": "academic-eval-e02",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "8b2bd7115b77abc2",
+          "parent_observation_id": "005fc081c6199c23",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:53.671000+00:00",
+          "end_time": "2026-12-17T21:06:53.732000+00:00",
+          "latency_seconds": 0.061,
+          "model": "",
+          "session_id": "academic-eval-e02",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "005fc081c6199c23",
+          "parent_observation_id": "510343d6ab999d25",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:06:53.670000+00:00",
+          "end_time": "2026-12-17T21:07:13.980000+00:00",
+          "latency_seconds": 20.31,
+          "model": "",
+          "session_id": "academic-eval-e02",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    },
+    {
+      "case_id": "e01",
+      "trace_id": "0119cf27ec0442b78fb5c6706e564f17",
+      "scores": {
+        "retrieval_recall_at_4": 1.0,
+        "mrr": 1.0,
+        "citation_correctness": 1.0,
+        "answer_relevance_token_overlap": 1.0,
+        "refusal_accuracy": 1.0,
+        "overall_pass": 1.0,
+        "latency_ms": 20023.31
+      },
+      "observations": [
+        {
+          "id": "1f2850dffcfbc0ef",
+          "parent_observation_id": "deef3477e2dece9b",
+          "name": "ChatOllama",
+          "type": "GENERATION",
+          "start_time": "2026-12-17T21:07:14.479000+00:00",
+          "end_time": "2026-12-17T21:07:34.059000+00:00",
+          "latency_seconds": 19.58,
+          "model": "qwen3:4b",
+          "session_id": "academic-eval-e01",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {
+            "input": 451,
+            "output": 512,
+            "total": 963
+          }
+        },
+        {
+          "id": "9ec1a19adaf0f0c9",
+          "parent_observation_id": "9b5c83b4064f129b",
+          "name": "BM25Retriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:07:14.415000+00:00",
+          "end_time": "2026-12-17T21:07:14.416000+00:00",
+          "latency_seconds": 0.001,
+          "model": "",
+          "session_id": "academic-eval-e01",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "9802cabbfdef9156",
+          "parent_observation_id": "9b5c83b4064f129b",
+          "name": "VectorStoreRetriever",
+          "type": "RETRIEVER",
+          "start_time": "2026-12-17T21:07:14.351000+00:00",
+          "end_time": "2026-12-17T21:07:14.414000+00:00",
+          "latency_seconds": 0.063,
+          "model": "",
+          "session_id": "academic-eval-e01",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "9b5c83b4064f129b",
+          "parent_observation_id": "deef3477e2dece9b",
+          "name": "hybrid_retriever",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:07:14.344000+00:00",
+          "end_time": "2026-12-17T21:07:14.417000+00:00",
+          "latency_seconds": 0.073,
+          "model": "",
+          "session_id": "academic-eval-e01",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        },
+        {
+          "id": "deef3477e2dece9b",
+          "parent_observation_id": "39146b8312c59216",
+          "name": "devmentor_rag_query",
+          "type": "CHAIN",
+          "start_time": "2026-12-17T21:07:14.343000+00:00",
+          "end_time": "2026-12-17T21:07:34.060000+00:00",
+          "latency_seconds": 19.717,
+          "model": "",
+          "session_id": "academic-eval-e01",
+          "tags": [
+            "hybrid",
+            "academic-public-eval",
+            "devmentor-rag"
+          ],
+          "usage_details": {}
+        }
+      ],
+      "content_exported": false
+    }
+  ]
+}

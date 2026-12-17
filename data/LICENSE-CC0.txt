@@ -1,0 +1,7 @@
+SPDX-License-Identifier: CC0-1.0
+
+The original sample knowledge documents in codementor/rag_lab/data/ and the
+sample questions in data/sample_queries.json are dedicated to the public domain
+under CC0 1.0 Universal by the DevMentor-AI project contributors.
+
+License text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

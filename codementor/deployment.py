@@ -14,7 +14,11 @@ def public_mode() -> bool:
 
 _rate_lock = threading.Lock()
 _requests: dict[tuple[str, str], deque[float]] = defaultdict(deque)
-_inference_slots = threading.BoundedSemaphore(2)
+try:
+    _inference_limit = max(1, int(os.getenv("DEVMENTOR_MAX_CONCURRENT_INFERENCE", "2")))
+except ValueError:
+    _inference_limit = 2
+_inference_slots = threading.BoundedSemaphore(_inference_limit)
 
 
 def allow_action(owner_id: str, action: str, *, limit: int, window_seconds: int = 60) -> bool:
