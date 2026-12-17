@@ -1,4 +1,4 @@
-"""Design tokens and reusable style dictionaries for AI Code Reviewer."""
+"""Design tokens and reusable style dictionaries for DevMentor-AI."""
 
 # ─── Color Palette (GitHub Dark) ─────────────────────────────────────────────
 COLORS = {

@@ -1,9 +1,12 @@
 """
-AI Code Reviewer — Main application entry point.
+DevMentor-AI — main application entry point.
 Registers all pages and configures the Reflex app.
 """
 
 import reflex as rx
+from starlette.responses import JSONResponse
+from codementor.workspace_identity import WorkspaceIdentityMiddleware
+from codementor.state import State
 
 # Import all models so Reflex creates their tables
 from codementor.models import Snippet, ChatLog  # noqa: F401
@@ -18,17 +21,19 @@ from codementor.pages.settings import settings
 # ─── App Configuration ────────────────────────────────────────────────────────
 
 app = rx.App(
-    theme=rx.theme(
-        appearance="dark",
-        accent_color="blue",
-        gray_color="slate",
-        radius="medium",
-        scaling="95%",
-    ),
     stylesheets=[
         "/styles/custom.css",
     ],
+    api_transformer=WorkspaceIdentityMiddleware,
 )
+
+
+async def _healthz(_request):
+    """Small liveness endpoint; it does not disclose configuration or data."""
+    return JSONResponse({"status": "ok"})
+
+
+app._api.add_route("/healthz", _healthz, methods=["GET"])
 
 
 # ─── Register Pages ──────────────────────────────────────────────────────────
@@ -36,34 +41,39 @@ app = rx.App(
 app.add_page(
     home,
     route="/",
-    title="AI Code Reviewer — AI-Powered Code Reviewer",
-    description="Analyze Python code for errors, style issues, and get AI optimization suggestions.",
+    title="DevMentor-AI — Your AI-powered coding mentor.",
+    description="DevMentor-AI helps you analyze Python code, understand issues, and improve your projects.",
+    on_load=State.initialize_workspace,
 )
 
 app.add_page(
     analyze,
     route="/analyze",
-    title="Analyze Code — AI Code Reviewer",
-    description="Paste or upload Python code for instant AI-powered analysis.",
+    title="Analyze Code — DevMentor-AI",
+    description="Review code and get practical, AI-powered guidance from DevMentor-AI.",
+    on_load=State.initialize_workspace,
 )
 
 app.add_page(
     history,
     route="/history",
-    title="History — AI Code Reviewer",
-    description="View your saved code snippets and past analyses.",
+    title="History — DevMentor-AI",
+    description="View saved code snippets and past DevMentor-AI analyses.",
+    on_load=[State.initialize_workspace, State.load_history],
 )
 
 app.add_page(
     about,
     route="/about",
-    title="About — AI Code Reviewer",
-    description="Learn about the AI Code Reviewer project, tech stack, and modules.",
+    title="About — DevMentor-AI",
+    description="Learn about DevMentor-AI, its tech stack, and its modules.",
+    on_load=State.initialize_workspace,
 )
 
 app.add_page(
     settings,
     route="/settings",
-    title="Settings — AI Code Reviewer",
-    description="Configure your AI Code Reviewer API keys and preferences.",
+    title="Settings — DevMentor-AI",
+    description="Configure DevMentor-AI preferences and AI providers.",
+    on_load=[State.initialize_workspace, State.load_privacy_settings],
 )

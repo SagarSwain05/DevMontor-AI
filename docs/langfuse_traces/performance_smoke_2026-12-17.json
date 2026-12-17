@@ -1,0 +1,38 @@
+{
+  "trace_id": "7c9c56bd87a04cefb300809ae7c8b335",
+  "session_id": "devmentor-trace-smoke",
+  "verification": "Read back from the configured Langfuse observations API after the live RAG query.",
+  "observation_count": 4,
+  "observations": [
+    {
+      "name": "ChatOllama",
+      "type": "GENERATION",
+      "start_time": "2026-12-17T10:49:27.707Z",
+      "end_time": "2026-12-17T10:49:44.253Z",
+      "usage_available_from_langfuse": false
+    },
+    {
+      "name": "BM25Retriever",
+      "type": "RETRIEVER",
+      "start_time": "2026-12-17T10:49:27.620Z",
+      "end_time": "2026-12-17T10:49:27.621Z"
+    },
+    {
+      "name": "VectorStoreRetriever",
+      "type": "RETRIEVER",
+      "start_time": "2026-12-17T10:49:27.547Z",
+      "end_time": "2026-12-17T10:49:27.619Z"
+    },
+    {
+      "name": "hybrid_retriever",
+      "type": "CHAIN",
+      "start_time": "2026-12-17T10:49:27.420Z",
+      "end_time": "2026-12-17T10:49:27.621Z"
+    }
+  ],
+  "notes": [
+    "The query returned four retrieved chunks and local Ollama token usage.",
+    "The Langfuse API did not expose token usage for these observations.",
+    "No prompts, responses, or credentials are included in this export."
+  ]
+}

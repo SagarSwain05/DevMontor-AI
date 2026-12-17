@@ -13,13 +13,13 @@ FEATURES = [
     {
         "icon": "bug",
         "title": "Smart Bug Detection",
-        "description": "Catches syntax errors, undefined variables, unused imports, and runtime issues using Python AST + Pylint — before you even run the code.",
+        "description": "Finds syntax errors, undefined names, unused imports, style issues, security risks, and complexity hotspots before you run the code.",
         "color": "#f85149",
     },
     {
         "icon": "square_check",
         "title": "PEP 8 Style Analysis",
-        "description": "Enforces Python's official style guide automatically. Get a Style Score out of 100 with line-by-line feedback on indentation, naming, and formatting.",
+        "description": "Checks Python style and formatting, with a Style Score out of 100 and line-by-line feedback.",
         "color": "#d29922",
     },
     {
@@ -37,7 +37,7 @@ FEATURES = [
     {
         "icon": "bot",
         "title": "AI Chat Assistant",
-        "description": "Ask anything about your code in natural language. Powered by Ollama + qwen2.5-coder:7b running 100% locally. Explain, debug, optimize, or document.",
+        "description": "Ask questions about your code. Use the configured AI provider to explain, debug, optimize, or document.",
         "color": "#bc8cff",
     },
     {
@@ -47,7 +47,7 @@ FEATURES = [
         "color": "#58a6ff",
     },
     {
-        "icon": "github",
+        "icon": "git_branch",
         "title": "GitHub Repo Import",
         "description": "Import any GitHub repository, browse the file tree, and analyze individual files. RAG-powered chat answers questions about your entire codebase.",
         "color": "#8b949e",
@@ -55,7 +55,7 @@ FEATURES = [
     {
         "icon": "terminal",
         "title": "Live Code Execution",
-        "description": "Run Python code in a sandboxed environment and see output instantly in the integrated terminal.",
+        "description": "Run supported Python, JavaScript, or TypeScript code with bounded execution time and see output in the integrated terminal.",
         "color": "#58a6ff",
     },
     {
@@ -70,9 +70,9 @@ TECH_STACK = [
     ("Python 3.11+", "gray"),
     ("Reflex 0.8", "blue"),
     ("Ollama", "purple"),
-    ("qwen2.5-coder:7b", "purple"),
+    ("Ollama / Qwen", "purple"),
     ("Python AST", "blue"),
-    ("Pylint", "yellow"),
+    ("Pyflakes / Pycodestyle", "yellow"),
     ("Bandit", "orange"),
     ("Radon", "green"),
     ("ChromaDB", "blue"),
@@ -151,7 +151,7 @@ def features_section() -> rx.Component:
             ),
             rx.text(
                 "From basic syntax checking to AI-powered optimization, "
-                "AI Code Reviewer gives you a complete code quality toolkit.",
+                "DevMentor-AI is your AI-powered coding mentor, with code review and a local hybrid knowledge assistant.",
                 font_size="15px",
                 color=COLORS["text_secondary"],
                 text_align="center",
@@ -212,7 +212,7 @@ def how_it_works_section() -> rx.Component:
         ("1", "Paste or write your Python code",
          "Use the built-in code editor or upload a .py file directly.", "#58a6ff"),
         ("2", "Click Analyze",
-         "AST parsing, Pylint, Bandit, and Radon run simultaneously in under 2 seconds.", "#3fb950"),
+         "AST parsing, lint, Bandit, and Radon checks run locally; AI suggestions depend on your configured provider.", "#3fb950"),
         ("3", "Review your results",
          "Errors, style issues, security warnings, and complexity grades appear instantly.", "#d29922"),
         ("4", "Chat with the AI",
@@ -250,10 +250,10 @@ def how_it_works_section() -> rx.Component:
                         rx.hstack(
                             rx.icon("zap", size=32, color="#58a6ff"),
                             rx.vstack(
-                                rx.text("Zero Setup Required",
+                                rx.text("Local Code Checks",
                                         font_size="16px", font_weight="700",
                                         color=COLORS["text_primary"]),
-                                rx.text("No API keys. No cloud accounts. Just run and analyze.",
+                                rx.text("Run static analysis without an AI key; configure a provider for AI suggestions.",
                                         font_size="13px",
                                         color=COLORS["text_secondary"]),
                                 spacing="1",
@@ -266,10 +266,10 @@ def how_it_works_section() -> rx.Component:
                         rx.hstack(
                             rx.icon("lock", size=32, color="#3fb950"),
                             rx.vstack(
-                                rx.text("100% Private",
+                                rx.text("Provider Aware",
                                         font_size="16px", font_weight="700",
                                         color=COLORS["text_primary"]),
-                                rx.text("Your code runs on your machine. Never sent to external servers.",
+                                rx.text("Local checks run on your machine. AI requests use the provider you configure.",
                                         font_size="13px",
                                         color=COLORS["text_secondary"]),
                                 spacing="1",
@@ -285,7 +285,7 @@ def how_it_works_section() -> rx.Component:
                                 rx.text("Local AI Inference",
                                         font_size="16px", font_weight="700",
                                         color=COLORS["text_primary"]),
-                                rx.text("Ollama runs qwen2.5-coder:7b locally — no quotas, no rate limits.",
+                                rx.text("Connect an Ollama model for local AI inference; the model is configurable in Settings.",
                                         font_size="13px",
                                         color=COLORS["text_secondary"]),
                                 spacing="1",
@@ -363,7 +363,7 @@ def cta_section() -> rx.Component:
                 letter_spacing="-0.5px",
             ),
             rx.text(
-                "Start analyzing your Python code instantly — no sign-up, no API keys, no cost.",
+                "Start reviewing code, running local checks, and learning with your configured AI mentor.",
                 font_size="15px",
                 color=COLORS["text_secondary"],
                 text_align="center",
@@ -373,7 +373,7 @@ def cta_section() -> rx.Component:
                 rx.link(
                     rx.button(
                         rx.icon("play", size=16),
-                        "Start Reviewing Now",
+                        "Start Mentoring",
                         size="3",
                         color_scheme="blue",
                         variant="solid",

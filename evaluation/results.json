@@ -1,0 +1,337 @@
+{
+  "model": "qwen3:4b",
+  "embedding_model": "nomic-embed-text",
+  "metrics": {
+    "cases": 15,
+    "retrieval_recall_at_4": 1.0,
+    "mrr": 1.0,
+    "source_citation_correctness": 1.0,
+    "answer_relevance": 0.9191866666666667,
+    "refusal_accuracy": 1.0,
+    "overall_pass_rate": 1.0,
+    "mean_latency_ms": 21043.77733333333
+  },
+  "results": [
+    {
+      "id": "e01",
+      "question": "What does asyncio.gather do?",
+      "expected_source": "python_async.md",
+      "retrieved_sources": [
+        "python_async.md",
+        "rag_hybrid.md",
+        "testing.py",
+        "security.txt"
+      ],
+      "citations": [
+        "python_async.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 46277.35,
+      "answer": "The `asyncio.gather` function runs multiple awaitable operations concurrently and returns results in input order. [SOURCE: python_async.md]",
+      "pass": true
+    },
+    {
+      "id": "e02",
+      "question": "Which exact Python syntax declares a coroutine function?",
+      "expected_source": "python_async.md",
+      "retrieved_sources": [
+        "python_async.md",
+        "security.txt",
+        "testing.py",
+        "rag_hybrid.md"
+      ],
+      "citations": [
+        "python_async.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 16955.93,
+      "answer": "Python asynchronous programs use `async def` to declare coroutine functions. [SOURCE: python_async.md]",
+      "pass": true
+    },
+    {
+      "id": "e03",
+      "question": "Should asynchronous code be used for CPU-heavy calculations?",
+      "expected_source": "python_async.md",
+      "retrieved_sources": [
+        "python_async.md",
+        "rag_hybrid.md",
+        "chroma_persistence.txt",
+        "security.txt"
+      ],
+      "citations": [
+        "python_async.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.8462,
+      "refusal_correct": null,
+      "latency_ms": 23633.54,
+      "answer": "Use asynchronous code for I/O-bound workloads such as network calls, not for CPU-heavy calculations. [SOURCE: python_async.md]",
+      "pass": true
+    },
+    {
+      "id": "e04",
+      "question": "Why use stable IDs when ingesting a Chroma collection?",
+      "expected_source": "chroma_persistence.txt",
+      "retrieved_sources": [
+        "chroma_persistence.txt",
+        "rag_hybrid.md",
+        "python_async.md",
+        "security.txt"
+      ],
+      "citations": [
+        "chroma_persistence.txt"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.7692,
+      "refusal_correct": null,
+      "latency_ms": 28459.29,
+      "answer": "Stable document IDs make repeated ingestion idempotent: adding the same content with the same ID updates the record rather than creating a duplicate. [SOURCE: chroma_persistence.txt]",
+      "pass": true
+    },
+    {
+      "id": "e05",
+      "question": "What metadata should be stored to cite a retrieved passage?",
+      "expected_source": "chroma_persistence.txt",
+      "retrieved_sources": [
+        "chroma_persistence.txt",
+        "security.txt"
+      ],
+      "citations": [
+        "chroma_persistence.txt"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 26663.37,
+      "answer": "Store source paths and chunk offsets as metadata so retrieved passages can be cited. [SOURCE: chroma_persistence.txt]",
+      "pass": true
+    },
+    {
+      "id": "e06",
+      "question": "Why does a persistent vector database help across process restarts?",
+      "expected_source": "chroma_persistence.txt",
+      "retrieved_sources": [
+        "chroma_persistence.txt",
+        "python_async.md",
+        "security.txt",
+        "rag_hybrid.md"
+      ],
+      "citations": [
+        "chroma_persistence.txt"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.8462,
+      "refusal_correct": null,
+      "latency_ms": 29387.99,
+      "answer": "A persistent vector database stores embeddings and metadata on disk so they remain available after the application process restarts. [SOURCE: chroma_persistence.txt]",
+      "pass": true
+    },
+    {
+      "id": "e07",
+      "question": "Which search is strong for exact API names and error strings?",
+      "expected_source": "rag_hybrid.md",
+      "retrieved_sources": [
+        "rag_hybrid.md",
+        "testing.py",
+        "python_async.md",
+        "chroma_persistence.txt"
+      ],
+      "citations": [
+        "rag_hybrid.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 28723.79,
+      "answer": "Vector search compares embedding similarity and is useful when a query uses different words from the source. BM25 is lexical ranking based on query terms and is strong for exact identifiers, API names, and error strings. [SOURCE: rag_hybrid.md]",
+      "pass": true
+    },
+    {
+      "id": "e08",
+      "question": "Give both retrieval methods used by hybrid search and how their rankings are merged.",
+      "expected_source": "rag_hybrid.md",
+      "retrieved_sources": [
+        "rag_hybrid.md",
+        "chroma_persistence.txt",
+        "python_async.md",
+        "security.txt"
+      ],
+      "citations": [
+        "rag_hybrid.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.7647,
+      "refusal_correct": null,
+      "latency_ms": 16687.98,
+      "answer": "Vector search compares embedding similarity and is useful when a query uses different words from the source. Reciprocal Rank Fusion (RRF) combines ranked lists by adding 1/(constant + rank) for each result. A common constant is 60. Hybrid retrieval benefits from both semantic similarity and exact keyword matches. [SOURCE: rag_hybrid.md]",
+      "pass": true
+    },
+    {
+      "id": "e09",
+      "question": "What RRF constant is described as common?",
+      "expected_source": "rag_hybrid.md",
+      "retrieved_sources": [
+        "rag_hybrid.md",
+        "chroma_persistence.txt",
+        "python_async.md",
+        "security.txt"
+      ],
+      "citations": [
+        "rag_hybrid.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 15908.29,
+      "answer": "Reciprocal Rank Fusion (RRF) combines ranked lists by adding 1/(constant + rank) for each result. A common constant is 60. [SOURCE: rag_hybrid.md]",
+      "pass": true
+    },
+    {
+      "id": "e10",
+      "question": "For a Markdown-only query, what does the source say about semantic search?",
+      "expected_source": "rag_hybrid.md",
+      "retrieved_sources": [
+        "rag_hybrid.md",
+        "python_async.md"
+      ],
+      "citations": [
+        "rag_hybrid.md"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.7857,
+      "refusal_correct": null,
+      "latency_ms": 15884.78,
+      "answer": "Vector search compares embedding similarity and is useful when a query uses different words from the source. [SOURCE: rag_hybrid.md]",
+      "pass": true
+    },
+    {
+      "id": "e11",
+      "question": "What should I do if an access token was committed publicly?",
+      "expected_source": "security.txt",
+      "retrieved_sources": [
+        "security.txt",
+        "python_async.md",
+        "testing.py",
+        "rag_hybrid.md"
+      ],
+      "citations": [
+        "security.txt"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.9091,
+      "refusal_correct": null,
+      "latency_ms": 16956.16,
+      "answer": "Rotate a credential immediately if it was exposed in a repository. [SOURCE: security.txt]",
+      "pass": true
+    },
+    {
+      "id": "e12",
+      "question": "Where should secrets be stored, and what repository rule is needed?",
+      "expected_source": "security.txt",
+      "retrieved_sources": [
+        "security.txt",
+        "rag_hybrid.md",
+        "chroma_persistence.txt",
+        "python_async.md"
+      ],
+      "citations": [
+        "security.txt"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 0.8667,
+      "refusal_correct": null,
+      "latency_ms": 16847.86,
+      "answer": "Read secrets from environment variables or a local untracked .env file. Add .env to .gitignore. [SOURCE: security.txt]",
+      "pass": true
+    },
+    {
+      "id": "e13",
+      "question": "What naming prefix does pytest require for test functions?",
+      "expected_source": "testing.py",
+      "retrieved_sources": [
+        "testing.py",
+        "rag_hybrid.md",
+        "python_async.md",
+        "security.txt"
+      ],
+      "citations": [
+        "testing.py"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 16977.84,
+      "answer": "Small testing note: pytest discovers functions whose names start with test_. [SOURCE: testing.py]",
+      "pass": true
+    },
+    {
+      "id": "e14",
+      "question": "Which test tool checks Python functions with names starting test_?",
+      "expected_source": "testing.py",
+      "retrieved_sources": [
+        "testing.py"
+      ],
+      "citations": [
+        "testing.py"
+      ],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": null,
+      "latency_ms": 15858.22,
+      "answer": "Small testing note: pytest discovers functions whose names start with test_. [SOURCE: testing.py]",
+      "pass": true
+    },
+    {
+      "id": "e15",
+      "question": "What is the capital city of Atlantis?",
+      "expected_source": null,
+      "retrieved_sources": [
+        "rag_hybrid.md",
+        "chroma_persistence.txt",
+        "security.txt",
+        "testing.py"
+      ],
+      "citations": [],
+      "retrieval_recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "citation_correct": true,
+      "answer_relevance": 1.0,
+      "refusal_correct": true,
+      "latency_ms": 434.27,
+      "answer": "I don't have enough information in the indexed sources to answer that.",
+      "pass": true
+    }
+  ]
+}

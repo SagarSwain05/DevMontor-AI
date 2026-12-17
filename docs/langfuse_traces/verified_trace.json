@@ -1,0 +1,44 @@
+{
+  "trace_id": "0e900cc049394d1c9fbdd2cf0caf163d",
+  "verified_at": "2026-12-17",
+  "session_id": "devmentor-trace-smoke",
+  "observation_count": 4,
+  "observations": [
+    {
+      "name": "ChatOllama",
+      "type": "GENERATION",
+      "parent_observation_id": "06d6443bf9b4dbb7",
+      "start_time": "2026-12-16T23:24:10.807Z",
+      "end_time": "2026-12-16T23:24:27.291Z",
+      "session_id": "devmentor-trace-smoke",
+      "usage_recorded": false
+    },
+    {
+      "name": "BM25Retriever",
+      "type": "RETRIEVER",
+      "parent_observation_id": "b6ea0f7ac5820876",
+      "start_time": "2026-12-16T23:24:10.721Z",
+      "end_time": "2026-12-16T23:24:10.722Z",
+      "session_id": "devmentor-trace-smoke",
+      "usage_recorded": false
+    },
+    {
+      "name": "VectorStoreRetriever",
+      "type": "RETRIEVER",
+      "parent_observation_id": "b6ea0f7ac5820876",
+      "start_time": "2026-12-16T23:24:10.650Z",
+      "end_time": "2026-12-16T23:24:10.720Z",
+      "session_id": "devmentor-trace-smoke",
+      "usage_recorded": false
+    },
+    {
+      "name": "hybrid_retriever",
+      "type": "CHAIN",
+      "parent_observation_id": "f106abdf273b4403",
+      "start_time": "2026-12-16T23:24:10.526Z",
+      "end_time": "2026-12-16T23:24:10.722Z",
+      "session_id": "devmentor-trace-smoke",
+      "usage_recorded": false
+    }
+  ]
+}

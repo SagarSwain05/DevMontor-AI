@@ -1,4 +1,4 @@
-"""Hero section component for the AI Code Reviewer landing page."""
+"""Hero section component for the DevMentor-AI landing page."""
 
 import reflex as rx
 from codementor.components.theme import COLORS
@@ -46,93 +46,42 @@ def _feature_pill(icon: str, label: str, color: str) -> rx.Component:
     )
 
 
-# ── Mock code window (right side of hero) ────────────────────────────────────
-
-_SAMPLE_CODE = """\
-def calculate_avg(nums):
-  total = 0           # ⚠ Bad indent
-  for i in range(len(nums)):   # ⚠ Inefficient
-    total = total + nums[i]
-  return total / len(nums)
-
-import os   # ⚠ Unused import
-result = calculate_avg([10,20,30])
-print(result)"""
-
-_ANALYSIS_RESULTS = [
-    ("circle_x",  "#f85149", "E302 — Missing blank lines (line 1)"),
-    ("triangle_alert", "#d29922", "W0611 — Unused import 'os' (line 7)"),
-    ("shield_alert",   "#d29922", "C0301 — Line too long (line 3)"),
-    ("bot",        "#bc8cff", "AI: Use sum(nums)/len(nums) instead"),
-]
+# ── Capability preview (no simulated analysis output) ─────────────────────────
+def _capability_row(icon: str, title: str, detail: str, color: str) -> rx.Component:
+    return rx.hstack(
+        rx.box(rx.icon(icon, size=16, color=color), padding="9px",
+               background=f"{color}18", border_radius="9px", flex_shrink="0"),
+        rx.vstack(
+            rx.text(title, font_size="13px", font_weight="600", color=COLORS["text_primary"]),
+            rx.text(detail, font_size="11px", color=COLORS["text_muted"], line_height="1.45"),
+            spacing="1", align="start", min_width="0",
+        ),
+        spacing="3", align="center", width="100%", padding="10px 0",
+        border_bottom=f"1px solid {COLORS['border']}",
+    )
 
 
 def _code_window() -> rx.Component:
+    """Show real product capabilities without fabricated code-analysis results."""
     return rx.box(
-        # Window chrome
-        rx.hstack(
+        rx.vstack(
             rx.hstack(
-                rx.box(width="12px", height="12px", border_radius="50%",
-                       background="#f85149"),
-                rx.box(width="12px", height="12px", border_radius="50%",
-                       background="#d29922"),
-                rx.box(width="12px", height="12px", border_radius="50%",
-                       background="#3fb950"),
-                spacing="1",
+                rx.box(width="9px", height="9px", border_radius="50%", background="#3fb950"),
+                rx.text("YOUR WORKSPACE", font_size="10px", font_weight="700",
+                        letter_spacing="1px", color=COLORS["text_muted"]),
+                spacing="2", align="center", width="100%",
             ),
-            rx.spacer(),
-            rx.text("example.py", font_size="11px",
-                    color=COLORS["text_muted"], font_family="monospace"),
-            align="center",
-            padding="10px 14px",
-            background=COLORS["bg_tertiary"],
-            border_bottom=f"1px solid {COLORS['border']}",
-            border_radius="10px 10px 0 0",
+            rx.heading("One place to keep moving", size="5", color=COLORS["text_primary"]),
+            rx.text("Use the tools you need, with results from your actual code and sources.",
+                    font_size="12px", color=COLORS["text_secondary"], line_height="1.6"),
+            _capability_row("search", "Analyze code", "Lint, security, and complexity checks", "#58a6ff"),
+            _capability_row("bot", "Ask your mentor", "Get practical help with your code", "#bc8cff"),
+            _capability_row("search", "Search project knowledge", "Hybrid BM25 and vector retrieval with citations", "#3fb950"),
+            spacing="2", align="start", width="100%",
         ),
-        # Code body
-        rx.box(
-            rx.code(
-                _SAMPLE_CODE,
-                display="block",
-                white_space="pre",
-                font_size="12px",
-                font_family="'Fira Code', monospace",
-                color=COLORS["text_primary"],
-                line_height="1.7",
-                padding="14px 16px",
-                background=COLORS["bg_primary"],
-                overflow_x="auto",
-            ),
-        ),
-        # Analysis results panel
-        rx.box(
-            rx.text("Analysis Results", font_size="11px", font_weight="600",
-                    color=COLORS["text_muted"], margin_bottom="8px"),
-            rx.vstack(
-                *[
-                    rx.hstack(
-                        rx.icon(icon, size=12, color=color),
-                        rx.text(msg, font_size="11px", color=COLORS["text_secondary"],
-                                line_height="1.4"),
-                        spacing="2",
-                        align="start",
-                    )
-                    for icon, color, msg in _ANALYSIS_RESULTS
-                ],
-                spacing="2",
-                align="start",
-            ),
-            padding="12px 14px",
-            background=COLORS["bg_secondary"],
-            border_top=f"1px solid {COLORS['border']}",
-            border_radius="0 0 10px 10px",
-        ),
-        border=f"1px solid {COLORS['border']}",
-        border_radius="10px",
-        box_shadow="0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(88,166,255,0.08)",
-        width="100%",
-        max_width="480px",
-        overflow="hidden",
+        width="100%", max_width="440px", padding="24px",
+        background=COLORS["bg_secondary"], border=f"1px solid {COLORS['border']}",
+        border_radius="16px", box_shadow="0 24px 64px rgba(0,0,0,0.28)",
     )
 
 
@@ -146,7 +95,7 @@ def hero() -> rx.Component:
                 # Status badge
                 rx.hstack(
                     _badge_dot("#3fb950"),
-                    rx.text("Powered by Ollama · qwen2.5-coder:7b · 100% Private",
+                    rx.text("Ollama-powered tools · Code review · Hybrid RAG",
                             font_size="12px", font_weight="500",
                             color=COLORS["text_secondary"]),
                     spacing="2",
@@ -159,35 +108,21 @@ def hero() -> rx.Component:
                 ),
 
                 # Headline
-                rx.vstack(
-                    rx.heading(
-                        "Review Your Code",
-                        size="9",
-                        color=COLORS["text_primary"],
-                        font_weight="800",
-                        line_height="1.05",
-                        letter_spacing="-1px",
-                    ),
-                    rx.heading(
-                        "with AI",
-                        size="9",
-                        background="linear-gradient(135deg, #58a6ff 0%, #bc8cff 100%)",
-                        background_clip="text",
-                        webkit_background_clip="text",
-                        color="transparent",
-                        font_weight="800",
-                        line_height="1.05",
-                        letter_spacing="-1px",
-                    ),
-                    spacing="0",
-                    align="start",
+                rx.heading(
+                    "Understand. Debug. Improve. Grow.",
+                    size="8",
+                    color=COLORS["text_primary"],
+                    font_weight="800",
+                    line_height="1.05",
+                    letter_spacing="-1px",
+                    max_width="600px",
                 ),
 
                 # Description
                 rx.text(
-                    "Paste your Python code and get instant bug detection, "
-                    "PEP 8 style analysis, security scanning, complexity reports, "
-                    "and AI-powered optimization — all running privately on your machine.",
+                    "A practical coding mentor for review, debugging, and learning. Run real "
+                    "checks on your code, ask Ollama-powered questions, and query project "
+                    "knowledge with cited hybrid retrieval.",
                     font_size="16px",
                     color=COLORS["text_secondary"],
                     line_height="1.75",
@@ -205,7 +140,7 @@ def hero() -> rx.Component:
                 rx.hstack(
                     _feature_pill("bar_chart_2",   "Complexity",      "#3fb950"),
                     _feature_pill("git_branch",    "Control Flow",    "#58a6ff"),
-                    _feature_pill("github",        "GitHub Import",   "#8b949e"),
+                    _feature_pill("git_branch",        "GitHub Import",   "#8b949e"),
                     wrap="wrap",
                     spacing="2",
                 ),
@@ -215,7 +150,7 @@ def hero() -> rx.Component:
                     rx.link(
                         rx.button(
                             rx.icon("play", size=16),
-                            "Start Reviewing",
+                            "Start Mentoring",
                             size="3",
                             color_scheme="blue",
                             variant="solid",
@@ -236,7 +171,7 @@ def hero() -> rx.Component:
                     rx.link(
                         rx.button(
                             rx.icon("eye", size=16),
-                            "Try Demo",
+                            "Explore the project",
                             size="3",
                             variant="outline",
                             color=COLORS["text_secondary"],
@@ -252,25 +187,12 @@ def hero() -> rx.Component:
                             },
                             transition="all 0.2s ease",
                         ),
-                        href="/analyze",
+                        href="/about",
                     ),
                     spacing="3",
                 ),
 
-                # Stats row
-                rx.hstack(
-                    _stat_item("6+",    "Analysis\nModules"),
-                    rx.separator(orientation="vertical", height="36px",
-                                 color=COLORS["border"]),
-                    _stat_item("PEP 8", "Style\nEnforced"),
-                    rx.separator(orientation="vertical", height="36px",
-                                 color=COLORS["border"]),
-                    _stat_item("100%",  "Private\nLocal AI"),
-                    rx.separator(orientation="vertical", height="36px",
-                                 color=COLORS["border"]),
-                    _stat_item("Free",  "Open\nSource"),
-                    spacing="5",
-                ),
+
 
                 spacing="6",
                 align="start",
@@ -295,8 +217,8 @@ def hero() -> rx.Component:
             gap="48px",
             max_width="1200px",
             margin="0 auto",
-            padding_x="48px",
-            padding_y="80px",
+            padding_x=rx.breakpoints({"0px": "22px", "768px": "40px", "1024px": "48px"}),
+            padding_y=rx.breakpoints({"0px": "52px", "768px": "64px", "1024px": "80px"}),
             width="100%",
         ),
 

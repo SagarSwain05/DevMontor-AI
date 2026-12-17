@@ -1,0 +1,40 @@
+services:
+  devmentor:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      DEVMENTOR_PUBLIC_DEPLOYMENT: "true"
+      REFLEX_ENV: prod
+      RAG_CHROMA_PATH: /app/data/chroma
+      RAG_UPLOAD_PATH: /app/codementor/rag_lab/uploads
+      DEVMENTOR_AUDIT_DB: /app/data/audit_history.sqlite3
+      DEVMENTOR_WORKSPACE_IDENTITY_DB: /app/data/workspace_identity.sqlite3
+    ports:
+      - "${DEVMENTOR_HOST_PORT:-127.0.0.1:3000}:3000"
+    volumes:
+      - devmentor_data:/app/data
+      - devmentor_uploads:/app/codementor/rag_lab/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+
+volumes:
+  devmentor_data:
+  devmentor_uploads:
+  ollama_models:

@@ -22,11 +22,39 @@ def analyze() -> rx.Component:
             # 3-column editor + chat area — fills all space above bottom panel
             rx.box(
                 rx.hstack(
+                    rx.cond(
+                        State.sidebar_visible,
+                        rx.box(
+                            on_click=State.toggle_sidebar,
+                            class_name="sidebar-backdrop",
+                            position="fixed",
+                            inset="56px 0 0 0",
+                            background="rgba(0,0,0,0.55)",
+                            z_index="1098",
+                        ),
+                        rx.box(),
+                    ),
                     # Left: File explorer sidebar (collapsible)
                     sidebar(),
 
                     # Center: Code editor (fills remaining space)
                     code_editor_area(),
+
+                    rx.cond(
+                        State.ai_chat_visible,
+                        rx.box(
+                            id="assistant-resize-handle",
+                            role="separator",
+                            aria_label="Resize AI Assistant. Use arrow keys to resize, Home to reset, End to maximize.",
+                            aria_orientation="vertical",
+                            aria_valuemin="280",
+                            aria_valuemax="900",
+                            aria_valuenow="320",
+                            tab_index=0,
+                            class_name="assistant-resize-handle",
+                        ),
+                        rx.box(),
+                    ),
 
                     # Right: AI chat panel (collapsible, fixed width)
                     ai_chat_panel(),
@@ -55,6 +83,7 @@ def analyze() -> rx.Component:
 
         # Resize script — runs client-side only, no server round-trips
         rx.script(src="/resize_panel.js"),
+        rx.script(src="/resize_assistant.js"),
         # Auto-scroll chat to bottom when new messages arrive
         rx.script(src="/chat_scroll.js"),
 

@@ -1,1 +1,1 @@
-# AI Code Reviewer package
+# DevMentor-AI application package

@@ -3,6 +3,7 @@
 import reflex as rx
 from codementor.state import State
 from codementor.components.theme import COLORS, TERMINAL_STYLE, SEVERITY_COLORS
+from codementor.components.quality_score import quality_score_summary
 
 
 # ─── Tab: Terminal ─────────────────────────────────────────────────────────
@@ -158,7 +159,7 @@ def _section_header(label: str, color: str) -> rx.Component:
     )
 
 
-def errors_tab() -> rx.Component:
+def _errors_content() -> rx.Component:
     all_issues_count = State.total_issues
 
     return rx.box(
@@ -309,49 +310,195 @@ def errors_tab() -> rx.Component:
     )
 
 
+def errors_tab() -> rx.Component:
+    return rx.vstack(
+        quality_score_summary(),
+        _errors_content(),
+        spacing="2", width="100%", height="100%", min_height="0", overflow="auto",
+    )
+
+
 # ─── Tab: AI Optimizations ────────────────────────────────────────────────
 
 def optimizations_tab() -> rx.Component:
     return rx.box(
-        rx.cond(
-            State.ai_optimizations != "",
-            rx.scroll_area(
-                rx.box(
-                    rx.markdown(
-                        State.ai_optimizations,
-                        class_name="markdown-content",
-                        color=COLORS["text_secondary"],
-                        font_size="13px",
-                        line_height="1.6",
+        rx.scroll_area(
+            rx.vstack(
+                rx.cond(
+                    State.ai_optimizations != "",
+                    rx.box(
+                        rx.markdown(
+                            State.ai_optimizations,
+                            class_name="markdown-content",
+                            color=COLORS["text_secondary"],
+                            font_size="13px",
+                            line_height="1.6",
+                        ),
+                        rx.text("AI recommendations: ", State.ai_recommendation_duration_ms, " ms",
+                                font_size="10px", color=COLORS["text_muted"], padding="0 16px 8px"),
+                        rx.cond(
+                            State.ai_recommendation_status == "success",
+                            rx.text("Structured review ready", font_size="10px",
+                                    color=COLORS["accent_green"], padding="0 16px 8px"),
+                            rx.box(),
+                        ),
+                        padding="12px 16px",
                     ),
-                    padding="12px 16px",
+                    rx.cond(
+                        State.is_ai_recommending,
+                        rx.hstack(rx.spinner(size="2", color=COLORS["accent_purple"]),
+                                  rx.text("Getting AI suggestions...", font_size="12px",
+                                          color=COLORS["text_muted"]),
+                                  spacing="2", padding="12px 16px"),
+                        rx.text("Run Analyze for static results, then request a separate AI review here.",
+                                font_size="12px", color=COLORS["text_muted"], padding="12px 16px"),
+                    ),
                 ),
-                height="100%",
+                rx.button(
+                    rx.icon("bot", size=14),
+                    State.ai_recommendation_action_label,
+                    on_click=State.generate_ai_recommendations,
+                    loading=State.is_ai_recommending,
+                    color_scheme="purple",
+                    variant="soft",
+                    size="2",
+                    margin="0 16px 8px",
+                ),
+                rx.button(
+                    rx.icon("sparkles", size=14),
+                    State.optimization_action_label,
+                    on_click=State.generate_optimization,
+                    loading=State.is_generating_optimization,
+                    color_scheme="purple",
+                    variant="soft",
+                    size="2",
+                    margin="0 16px 8px",
+                ),
+                rx.cond(
+                    State.is_generating_optimization,
+                    rx.hstack(
+                        rx.spinner(size="2", color=COLORS["accent_purple"]),
+                        rx.text(State.optimization_progress, font_size="11px",
+                                color=COLORS["text_muted"], white_space="pre-wrap"),
+                        spacing="2", padding="0 16px 8px", width="100%",
+                    ),
+                    rx.box(),
+                ),
+                rx.cond(
+                    State.optimization_summary != "",
+                    rx.vstack(
+                        rx.text(State.optimization_summary, font_size="13px",
+                                color=COLORS["text_primary"], white_space="pre-wrap"),
+                        rx.cond(
+                            State.optimization_timing_summary != "",
+                            rx.text(State.optimization_timing_summary, font_size="10px",
+                                    color=COLORS["text_muted"], white_space="pre-wrap"),
+                            rx.box(),
+                        ),
+                        rx.cond(
+                            State.has_optimization_changes,
+                            rx.vstack(
+                                rx.text("Changes", font_size="12px", font_weight="600",
+                                        color=COLORS["text_secondary"]),
+                                rx.foreach(State.optimization_changes, optimization_change_row),
+                                spacing="1", align="start", width="100%",
+                            ),
+                            rx.box(),
+                        ),
+                        padding="8px 16px",
+                        width="100%",
+                        align="start",
+                    ),
+                    rx.box(),
+                ),
+                rx.cond(
+                    State.has_quality_comparison,
+                    rx.vstack(
+                        rx.text("Quality comparison · deterministic static scoring",
+                                font_size="12px", font_weight="600", color=COLORS["text_primary"]),
+                        rx.hstack(
+                            rx.badge("Original: ", State.quality_comparison_before, color_scheme="gray", variant="soft"),
+                            rx.badge("Optimized: ", State.quality_comparison_after, color_scheme="purple", variant="soft"),
+                            rx.badge(State.quality_comparison_change, color_scheme="blue", variant="soft"),
+                            flex_wrap="wrap", spacing="2",
+                        ),
+                        rx.foreach(State.quality_comparison_rows, lambda row: rx.hstack(
+                            rx.text(row["label"], font_size="10px", color=COLORS["text_secondary"], flex="1"),
+                            rx.text(row["before"], font_size="10px", color=COLORS["text_muted"]),
+                            rx.text("→", font_size="10px", color=COLORS["text_muted"]),
+                            rx.text(row["after"], font_size="10px", color=COLORS["text_primary"]),
+                            width="100%", spacing="2",
+                        )),
+                        width="100%", align="start", padding="8px 16px",
+                        border=f"1px solid {COLORS['border']}", border_radius="6px",
+                    ),
+                    rx.box(),
+                ),
+                rx.cond(
+                    State.optimization_code != "",
+                    rx.vstack(
+                        rx.hstack(
+                            rx.button("Preview Changes", on_click=State.preview_optimization,
+                                      variant="outline", color_scheme="blue", size="2"),
+                            rx.button("Revert to Original", on_click=State.revert_to_optimization_original,
+                                      variant="soft", color_scheme="gray", size="2"),
+                            rx.cond(
+                                State.has_previous_optimization_version,
+                                rx.button("Restore Previous Version",
+                                          on_click=State.restore_previous_optimization_version,
+                                          variant="outline", color_scheme="orange", size="2"),
+                                rx.box(),
+                            ),
+                            spacing="2", flex_wrap="wrap", width="100%",
+                        ),
+                        rx.cond(
+                            State.optimization_preview_visible,
+                            rx.vstack(
+                                source_preview("Current source for this optimization", State.optimization_request_source),
+                                source_preview("Optimized code", State.optimization_code),
+                                rx.text("Applying replaces the current editor contents only after you click Apply Optimization.",
+                                        font_size="11px", color=COLORS["text_muted"],
+                                        white_space="normal"),
+                                rx.hstack(
+                                    rx.button("Apply Optimization", on_click=State.apply_optimization,
+                                              color_scheme="green", size="2"),
+                                    rx.button("Cancel", on_click=State.cancel_optimization_preview,
+                                              variant="outline", size="2"),
+                                    spacing="2",
+                                ),
+                                width="100%", align="start", padding="8px 16px",
+                            ),
+                            rx.box(),
+                        ),
+                        width="100%", align="start", padding="0 16px 16px",
+                    ),
+                    rx.box(),
+                ),
+                spacing="2", width="100%", align="start",
             ),
-            rx.cond(
-                State.is_analyzing,
-                rx.vstack(
-                    rx.spinner(size="3", color=COLORS["accent_purple"]),
-                    rx.text("Getting AI suggestions...", font_size="13px",
-                            color=COLORS["text_muted"]),
-                    spacing="3",
-                    align="center",
-                    padding_top="24px",
-                ),
-                rx.vstack(
-                    rx.icon("bot", size=28, color=COLORS["text_muted"]),
-                    rx.text("AI optimization suggestions will appear here.",
-                            font_size="13px", color=COLORS["text_muted"]),
-                    rx.text("Click 🔍 Analyze to get suggestions.",
-                            font_size="12px", color=COLORS["text_muted"]),
-                    spacing="2",
-                    align="center",
-                    padding_top="24px",
-                ),
-            ),
+            height="100%",
         ),
         height="100%",
         overflow="hidden",
+    )
+
+
+def optimization_change_row(change: str) -> rx.Component:
+    return rx.text("• ", change, font_size="12px", color=COLORS["text_secondary"],
+                   white_space="normal")
+
+
+def source_preview(label: str, source: str) -> rx.Component:
+    return rx.vstack(
+        rx.text(label, font_size="11px", font_weight="600", color=COLORS["text_muted"]),
+        rx.box(
+            rx.text(source, font_family="monospace", font_size="11px",
+                    color=COLORS["text_secondary"], white_space="pre", line_height="1.45"),
+            width="100%", max_height="260px", overflow="auto",
+            padding="10px", background=COLORS["bg_primary"],
+            border=f"1px solid {COLORS['border']}", border_radius="6px",
+        ),
+        width="100%", align="start", spacing="1",
     )
 
 
@@ -381,6 +528,9 @@ def cfg_tab() -> rx.Component:
                     width="100%",
                     border_bottom=f"1px solid {COLORS['border']}",
                 ),
+                rx.text(State.cfg_summary_text, font_size="11px",
+                        color=COLORS["text_secondary"], padding="6px 12px",
+                        width="100%"),
                 rx.scroll_area(
                     rx.image(
                         src=State.cfg_image,
@@ -397,7 +547,7 @@ def cfg_tab() -> rx.Component:
                 width="100%",
             ),
             rx.cond(
-                State.is_analyzing,
+                State.is_generating_cfg,
                 rx.vstack(
                     rx.spinner(size="3", color=COLORS["accent_green"]),
                     rx.text("Generating control flow graph...",
@@ -443,7 +593,9 @@ def cfg_tab() -> rx.Component:
 # ─── Tab: Repo Scan ───────────────────────────────────────────────────────
 
 def repo_file_row(item: dict) -> rx.Component:
-    return rx.hstack(
+    findings = item["issues"].to(list[dict])
+    return rx.vstack(
+        rx.hstack(
         # Status badge
         rx.badge(
             item["status_label"],
@@ -510,11 +662,73 @@ def repo_file_row(item: dict) -> rx.Component:
         on_click=State.load_repo_file_into_editor(item["path"]),
         _hover={"background": COLORS["bg_tertiary"]},
         border_bottom=f"1px solid {COLORS['border']}",
+        ),
+        rx.cond(
+            findings.length() > 0,
+            rx.vstack(
+                rx.foreach(findings, repo_issue_row),
+                width="100%", align="start", spacing="1", padding="4px 12px 8px 28px",
+            ),
+            rx.cond(
+                item["issue_preview"] != "",
+                rx.text(item["issue_preview"], font_size="11px",
+                        color=COLORS["text_secondary"], white_space="pre-wrap",
+                        padding="4px 12px 8px 28px", width="100%"),
+                rx.box(),
+            ),
+        ),
+        spacing="0", width="100%", align="start",
+    )
+
+
+def repo_issue_row(issue: dict) -> rx.Component:
+    return rx.vstack(
+        rx.hstack(
+            rx.badge(issue["severity"], color_scheme=rx.cond(
+                issue["severity"] == "error", "red",
+                rx.cond(issue["severity"] == "warning", "yellow", "blue")),
+                variant="soft", size="1"),
+            rx.badge("L", issue["line"], color_scheme="gray", variant="outline", size="1"),
+            rx.badge(issue["code"], color_scheme="gray", variant="outline", size="1"),
+            rx.text(issue["message"], font_size="11px", color=COLORS["text_secondary"],
+                    white_space="normal"),
+            spacing="2", align="start", flex_wrap="wrap", width="100%",
+        ),
+        rx.text("Recommended fix: ", issue["recommendation"], font_size="11px",
+                color=COLORS["text_muted"], white_space="normal", padding_left="8px"),
+        spacing="0", align="start", width="100%",
     )
 
 
 def repo_scan_tab() -> rx.Component:
+    from codementor.deployment import public_mode
     return rx.box(
+        rx.cond(
+            public_mode(),
+            rx.callout("Local folder scanning is disabled on the public service. Import a repository through GitHub instead.",
+                       icon="shield_alert", color_scheme="amber", margin="8px 12px"),
+            rx.box(),
+        ),
+        rx.hstack(
+            rx.input(
+                value=State.repo_directory_input,
+                on_change=State.set_repo_directory_input,
+                placeholder="Absolute project directory path on this machine",
+                size="2",
+                flex="1",
+                min_width="0",
+            ),
+            rx.button(
+                "Scan Local Folder",
+                on_click=State.start_local_repo_scan,
+                loading=State.is_repo_scanning,
+                disabled=public_mode(),
+                size="2",
+                color_scheme="blue",
+            ),
+            spacing="2", width="100%", padding="8px 12px",
+            border_bottom=f"1px solid {COLORS['border']}",
+        ),
         rx.cond(
             State.is_repo_scanning,
             # ── Scanning in progress ──
@@ -536,7 +750,7 @@ def repo_scan_tab() -> rx.Component:
                 rx.vstack(
                     # Summary bar
                     rx.hstack(
-                        rx.icon("github", size=13, color=COLORS["text_muted"]),
+                        rx.icon("git_branch", size=13, color=COLORS["text_muted"]),
                         rx.text(
                             State.repo_name_display,
                             font_size="12px", font_weight="600",
@@ -610,17 +824,21 @@ def repo_scan_tab() -> rx.Component:
                 ),
                 # Empty state
                 rx.vstack(
-                    rx.icon("github", size=28, color=COLORS["text_muted"]),
-                    rx.text("GitHub Repo Scanner",
+                    rx.icon("git_branch", size=28, color=COLORS["text_muted"]),
+                    rx.text(rx.cond(State.repo_scan_progress != "", "Local Repo Scan", "GitHub Repo Scanner"),
                             font_size="13px", font_weight="600",
                             color=COLORS["text_secondary"]),
                     rx.text(
-                        "Click the GitHub button in the toolbar, "
-                        "paste a repo URL, and click Import.",
+                        rx.cond(
+                            State.repo_scan_progress != "",
+                            State.repo_scan_progress,
+                            "Click the GitHub button in the toolbar, "
+                            "paste a repo URL and click Import, or enter a local folder path above.",
+                        ),
                         font_size="12px", color=COLORS["text_muted"],
-                        text_align="center", max_width="360px",
+                        text_align="center", max_width="360px", white_space="pre-wrap",
                     ),
-                    rx.hstack(
+                    rx.cond(State.repo_scan_progress == "", rx.hstack(
                         rx.badge("AST", color_scheme="blue", variant="soft",
                                  font_size="10px"),
                         rx.text("+", font_size="11px",
@@ -629,13 +847,13 @@ def repo_scan_tab() -> rx.Component:
                                  font_size="10px"),
                         rx.text("+", font_size="11px",
                                 color=COLORS["text_muted"]),
-                        rx.badge("Gemini AI", color_scheme="purple",
+                        rx.badge("AI analysis", color_scheme="purple",
                                  variant="soft", font_size="10px"),
                         rx.text("on every .py file",
                                 font_size="11px", color=COLORS["text_muted"]),
                         spacing="1",
                         align="center",
-                    ),
+                    ), rx.box()),
                     spacing="2",
                     align="center",
                     padding_top="20px",
@@ -719,7 +937,7 @@ def bottom_panel() -> rx.Component:
                         count_var=State.total_issues),
             tab_trigger("AI Optimizations", "optimizations", "bot"),
             tab_trigger("Control Flow", "cfg", "git_fork"),
-            tab_trigger("Repo Scan", "repo_scan", "github"),
+            tab_trigger("Repo Scan", "repo_scan", "git_branch"),
             rx.spacer(),
             # Resize controls
             rx.hstack(

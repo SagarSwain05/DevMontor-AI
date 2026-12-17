@@ -1,4 +1,4 @@
-"""Footer component for AI Code Reviewer."""
+"""Footer component for DevMentor-AI."""
 
 import reflex as rx
 from codementor.components.theme import COLORS
@@ -55,10 +55,10 @@ def footer() -> rx.Component:
                             box_shadow="0 2px 6px rgba(88,166,255,0.3)",
                         ),
                         rx.vstack(
-                            rx.text("AI Code Reviewer", font_size="14px",
+                            rx.text("DevMentor-AI", font_size="14px",
                                     font_weight="700", color=COLORS["text_primary"],
                                     line_height="1"),
-                            rx.text("Powered by Ollama", font_size="10px",
+                            rx.text("Your AI-powered coding mentor.", font_size="10px",
                                     color=COLORS["text_muted"], line_height="1"),
                             spacing="0",
                             align="start",
@@ -67,8 +67,8 @@ def footer() -> rx.Component:
                         align="center",
                     ),
                     rx.text(
-                        "An intelligent, AI-powered code review platform\n"
-                        "for students, developers, and educators.",
+                        "Your AI-powered coding mentor for code review, debugging,\n"
+                        "and grounded developer knowledge.",
                         font_size="13px",
                         color=COLORS["text_muted"],
                         line_height="1.7",
@@ -79,7 +79,7 @@ def footer() -> rx.Component:
                     rx.hstack(
                         rx.link(
                             rx.icon_button(
-                                rx.icon("github", size=15),
+                                rx.icon("git_branch", size=15),
                                 variant="ghost",
                                 size="1",
                                 color=COLORS["text_muted"],
@@ -91,7 +91,7 @@ def footer() -> rx.Component:
                         ),
                         rx.link(
                             rx.icon_button(
-                                rx.icon("github", size=15),
+                                rx.icon("git_branch", size=15),
                                 variant="ghost",
                                 size="1",
                                 color=COLORS["text_muted"],
@@ -129,7 +129,7 @@ def footer() -> rx.Component:
                     _footer_column("Resources", [
                         ("Reflex Docs",      "https://reflex.dev/docs", True),
                         ("Python AST",       "https://docs.python.org/3/library/ast.html", True),
-                        ("Pylint",           "https://pylint.readthedocs.io", True),
+                        ("Pycodestyle",      "https://pycodestyle.pycqa.org/", True),
                         ("Bandit",           "https://bandit.readthedocs.io", True),
                         ("Ollama",           "https://ollama.ai", True),
                     ]),
@@ -155,7 +155,7 @@ def footer() -> rx.Component:
             rx.hstack(
                 rx.hstack(
                     rx.text("©", color=COLORS["text_muted"], font_size="13px"),
-                    rx.text("2026 AI Code Reviewer — Built with",
+                    rx.text("2026 DevMentor-AI — Your AI-powered coding mentor. Built with",
                             font_size="13px", color=COLORS["text_muted"]),
                     rx.link(
                         rx.hstack(
@@ -198,7 +198,7 @@ def footer() -> rx.Component:
                         border_radius="50%",
                         animation="pulse 2s infinite",
                     ),
-                    rx.text("All analysis runs locally — your code never leaves your machine.",
+                    rx.text("Code is sent to your configured provider; Ollama keeps it on the Ollama host.",
                             font_size="12px", color=COLORS["text_muted"]),
                     spacing="2",
                     align="center",

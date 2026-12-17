@@ -9,6 +9,8 @@ import json
 import urllib.request
 import urllib.error
 import urllib.parse
+import ssl
+from urllib.parse import urlparse, quote
 from typing import Any
 
 
@@ -88,7 +90,7 @@ def parse_github_url(url: str) -> dict[str, Any]:
 def _make_headers(token: str | None = None) -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "AI-Code-Reviewer/1.0",
+        "User-Agent": "DevMentor-AI/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if token:
@@ -96,11 +98,46 @@ def _make_headers(token: str | None = None) -> dict[str, str]:
     return headers
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Use the bundled Mozilla CA set when available; never disable verification."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+class _SafeGitHubRedirect(urllib.request.HTTPRedirectHandler):
+    """Allow HTTPS redirects only to GitHub content hosts, stripping cross-host auth."""
+    _allowed = {"api.github.com", "raw.githubusercontent.com", "github.com",
+                "objects.githubusercontent.com", "codeload.github.com"}
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        if parsed.scheme != "https" or parsed.hostname not in self._allowed:
+            return None
+        copied_headers = dict(req.header_items())
+        old_host = urlparse(req.full_url).hostname
+        if parsed.hostname != old_host:
+            copied_headers = {key: value for key, value in copied_headers.items()
+                              if key.lower() != "authorization"}
+        return urllib.request.Request(newurl, headers=copied_headers, method="GET")
+
+
+def _safe_opener(url: str):
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in _SafeGitHubRedirect._allowed:
+        raise ValueError("Only approved HTTPS GitHub endpoints are allowed")
+    return urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=_ssl_context()), _SafeGitHubRedirect()
+    )
+
+
 def _get(url: str, token: str | None = None) -> dict[str, Any]:
     """HTTP GET with GitHub headers. Returns {"ok", "data"|"error", "status"}."""
     req = urllib.request.Request(url, headers=_make_headers(token))
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with _safe_opener(url).open(req, timeout=15) as resp:
             body = resp.read()
             return {"ok": True, "data": json.loads(body), "status": resp.status}
     except urllib.error.HTTPError as e:
@@ -126,7 +163,7 @@ def _get_raw(url: str, token: str | None = None) -> dict[str, Any]:
     """Fetch raw text content (not JSON)."""
     req = urllib.request.Request(url, headers=_make_headers(token))
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with _safe_opener(url).open(req, timeout=15) as resp:
             body = resp.read(204_800)  # cap at 200 KB
             try:
                 content = body.decode("utf-8")
@@ -149,7 +186,18 @@ def fetch_single_file(
     owner: str, repo: str, branch: str, path: str, token: str | None = None
 ) -> dict[str, Any]:
     """Fetch a single file's content from GitHub."""
-    raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
+    if (not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", owner)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", repo)
+            or not re.fullmatch(r"[A-Za-z0-9_./-]{1,200}", branch)
+            or any(part in {"", ".", ".."} for part in path.split("/"))
+            or len(path) > 500 or "\\" in path or "\x00" in path):
+        return {"ok": False, "error": "Invalid repository file reference", "status": 400}
+    # Encode each path component so user-supplied repository refs cannot add a
+    # query, fragment, or authority to the outgoing HTTPS request.
+    raw_url = "https://raw.githubusercontent.com/{}/{}/{}/{}".format(
+        quote(owner, safe=""), quote(repo, safe=""), quote(branch, safe=""),
+        "/".join(quote(part, safe="") for part in path.split("/")),
+    )
     result = _get_raw(raw_url, token)
     if result["ok"]:
         result["filename"] = path.split("/")[-1]
@@ -188,6 +236,11 @@ def fetch_repo_tree(
     Returns all code files (any supported language), capped at MAX_FILES.
     Auto-retries with 'master' if 'main' returns 404.
     """
+    if (not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", owner)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", repo)
+            or not re.fullmatch(r"[A-Za-z0-9_./-]{1,200}", branch)
+            or any(part == ".." for part in branch.split("/"))):
+        return {"ok": False, "error": "Invalid GitHub repository reference", "status": 400}
     # First, get the default branch commit SHA
     branches_to_try = [branch] if branch != "main" else ["main", "master"]
     tree_data = None
@@ -195,8 +248,9 @@ def fetch_repo_tree(
 
     for br in branches_to_try:
         # Get branch tip SHA
+        repo_url = f"https://api.github.com/repos/{quote(owner, safe='')}/{quote(repo, safe='')}"
         ref_result = _get(
-            f"https://api.github.com/repos/{owner}/{repo}/git/refs/heads/{br}",
+            f"{repo_url}/git/refs/heads/{quote(br, safe='')}",
             token,
         )
         if not ref_result["ok"]:
@@ -206,7 +260,7 @@ def fetch_repo_tree(
 
         # Get recursive tree
         tree_result = _get(
-            f"https://api.github.com/repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
+            f"{repo_url}/git/trees/{quote(sha, safe='')}?recursive=1",
             token,
         )
         if tree_result["ok"]:

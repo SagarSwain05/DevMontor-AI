@@ -16,7 +16,7 @@ def chat_message(msg: dict) -> rx.Component:
                 rx.icon("bot", size=12, color=COLORS["accent_purple"]),
             ),
             rx.text(
-                rx.cond(is_user, "You", "AI Reviewer"),
+                rx.cond(is_user, "You", "DevMentor-AI"),
                 font_size="11px",
                 font_weight="600",
                 color=rx.cond(
@@ -88,10 +88,10 @@ def typing_indicator() -> rx.Component:
 
 def quick_prompts() -> rx.Component:
     prompts = [
-        ("Explain this", "📖"),
-        ("Find bugs", "🐛"),
-        ("Optimize", "⚡"),
-        ("Add docs", "📝"),
+        ("Explain this code step by step", "📖"),
+        ("Find bugs and explain how to fix them", "🐛"),
+        ("Suggest a clearer or more efficient version", "⚡"),
+        ("Add useful comments and a docstring", "📝"),
     ]
     return rx.hstack(
         *[
@@ -101,7 +101,7 @@ def quick_prompts() -> rx.Component:
                     rx.text(label, font_size="11px"),
                     spacing="1",
                 ),
-                on_click=State.set_chat_input(label),
+                on_click=State.send_quick_prompt(label),
                 size="1",
                 variant="outline",
                 color=COLORS["text_secondary"],
@@ -134,6 +134,13 @@ def ai_chat_panel() -> rx.Component:
                     spacing="2",
                     align="center",
                 ),
+                rx.button(
+                    rx.text(rx.cond(State.rag_chat_enabled, "RAG ON", "RAG"), font_size="10px"),
+                    on_click=State.toggle_rag_chat,
+                    size="1",
+                    variant=rx.cond(State.rag_chat_enabled, "solid", "outline"),
+                    color_scheme="purple",
+                ),
                 rx.spacer(),
                 rx.tooltip(
                     rx.icon_button(
@@ -162,6 +169,22 @@ def ai_chat_panel() -> rx.Component:
                     ),
                     content="Clear chat",
                 ),
+                rx.tooltip(
+                    rx.icon_button(
+                        rx.icon("maximize", size=13),
+                        on_click=rx.call_script("window.devmentorAssistantLayout && window.devmentorAssistantLayout('maximize')"),
+                        size="1", variant="ghost", color=COLORS["text_muted"],
+                        aria_label="Maximize AI Assistant",
+                    ), content="Maximize assistant (up to 60%)",
+                ),
+                rx.tooltip(
+                    rx.icon_button(
+                        rx.icon("rotate_ccw", size=13),
+                        on_click=rx.call_script("window.devmentorAssistantLayout && window.devmentorAssistantLayout('reset')"),
+                        size="1", variant="ghost", color=COLORS["text_muted"],
+                        aria_label="Reset AI Assistant width",
+                    ), content="Reset assistant width",
+                ),
                 rx.icon_button(
                     rx.icon("x", size=14),
                     on_click=State.toggle_ai_chat,
@@ -169,6 +192,7 @@ def ai_chat_panel() -> rx.Component:
                     variant="ghost",
                     color=COLORS["text_muted"],
                     _hover={"color": COLORS["text_primary"]},
+                    aria_label="Collapse AI Assistant",
                 ),
                 spacing="1",
                 align="center",
@@ -194,6 +218,16 @@ def ai_chat_panel() -> rx.Component:
                     border_bottom=f"1px solid rgba(188,140,255,0.3)",
                     padding="5px 12px",
                     flex_shrink="0",
+                ),
+                rx.box(),
+            ),
+            rx.cond(
+                State.rag_chat_enabled,
+                rx.box(
+                    rx.text(State.rag_status, font_size="10px", color=COLORS["accent_purple"]),
+                    padding="5px 12px",
+                    background="rgba(188,140,255,0.08)",
+                    border_bottom=f"1px solid {COLORS['border']}",
                 ),
                 rx.box(),
             ),
@@ -308,7 +342,6 @@ def ai_chat_panel() -> rx.Component:
             flex_direction="column",
             width="320px",
             min_width="280px",
-            max_width="380px",
             height="100%",
             background=COLORS["bg_secondary"],
             border_left=f"1px solid {COLORS['border']}",

@@ -10,9 +10,20 @@ import tempfile
 import os
 import subprocess
 
-import pyflakes.api
-import pyflakes.messages
-import pycodestyle
+try:
+    import pyflakes.api
+    import pyflakes.messages
+    HAS_PYFLAKES = True
+except ImportError:
+    pyflakes = None
+    HAS_PYFLAKES = False
+
+try:
+    import pycodestyle
+    HAS_PYCODESTYLE = True
+except ImportError:
+    pycodestyle = None
+    HAS_PYCODESTYLE = False
 
 try:
     from radon.complexity import cc_visit
@@ -28,20 +39,30 @@ except ImportError:
     HAS_BANDIT = False
 
 
+def analyzer_availability(language: str = "python") -> dict[str, str]:
+    """Report coverage so scores do not imply checks that did not run."""
+    if language != "python":
+        return {key: "unsupported" for key in (
+            "correctness", "security", "maintainability", "readability", "complexity"
+        )}
+    return {
+        "correctness": "available" if HAS_PYFLAKES else "unavailable",
+        "security": "available" if HAS_BANDIT else "unavailable",
+        "maintainability": "available" if HAS_RADON else "unavailable",
+        "readability": "available" if HAS_PYCODESTYLE else "unavailable",
+        "complexity": "available" if HAS_RADON else "unavailable",
+    }
+
+
 # ─── Python error detection (pyflakes) ───────────────────────────────────────
 
 class _FlakesReporter:
-    SEVERITY_MAP = {
-        pyflakes.messages.UndefinedName: "error",
-        pyflakes.messages.UndefinedLocal: "error",
-        pyflakes.messages.DuplicateArgument: "error",
-        pyflakes.messages.ReturnOutsideFunction: "error",
-        pyflakes.messages.BreakOutsideLoop: "error",
-        pyflakes.messages.ContinueOutsideLoop: "error",
-        pyflakes.messages.UnusedImport: "warning",
-        pyflakes.messages.ImportShadowedByLoopVar: "warning",
-        pyflakes.messages.RedefinedWhileUnused: "warning",
-        pyflakes.messages.UnusedVariable: "warning",
+    SEVERITY_NAMES = {
+        "UndefinedName": "error", "UndefinedLocal": "error",
+        "DuplicateArgument": "error", "ReturnOutsideFunction": "error",
+        "BreakOutsideLoop": "error", "ContinueOutsideLoop": "error",
+        "UnusedImport": "warning", "ImportShadowedByLoopVar": "warning",
+        "RedefinedWhileUnused": "warning", "UnusedVariable": "warning",
     }
 
     def __init__(self):
@@ -58,7 +79,7 @@ class _FlakesReporter:
                             "severity": "error", "category": "error"})
 
     def flake(self, message):
-        severity = self.SEVERITY_MAP.get(type(message), "info")
+        severity = self.SEVERITY_NAMES.get(type(message).__name__, "info")
         self.issues.append({
             "line": message.lineno,
             "col": message.col + 1 if hasattr(message, "col") else 1,
@@ -71,7 +92,10 @@ class _FlakesReporter:
 
 # ─── Python style (pycodestyle) ──────────────────────────────────────────────
 
-class _StyleCollector(pycodestyle.BaseReport):
+_StyleBase = pycodestyle.BaseReport if HAS_PYCODESTYLE else object
+
+
+class _StyleCollector(_StyleBase):
     def __init__(self, options):
         super().__init__(options)
         self.issues: list[dict] = []
@@ -193,8 +217,19 @@ _COMPLEXITY_THRESHOLD = 5  # flag B and above (complexity > 5, rank B-F)
 
 def check_complexity(code: str) -> list[dict]:
     """Return list of functions/methods with high cyclomatic complexity (rank B+)."""
-    if not HAS_RADON or not code.strip():
+    if not code.strip():
         return []
+    if not HAS_RADON:
+        try:
+            import ast
+            tree = ast.parse(code)
+        except SyntaxError:
+            return []
+        decisions = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp)
+        return [{"line": node.lineno, "col": 1, "code": "CC-ESTIMATE",
+                 "message": "Radon is unavailable; decision point detected (complexity estimate).",
+                 "severity": "info", "category": "complexity"}
+                for node in ast.walk(tree) if isinstance(node, decisions)]
     try:
         blocks = cc_visit(code)
         flagged = []
@@ -216,27 +251,46 @@ def check_complexity(code: str) -> list[dict]:
                     "rank": rank,
                 })
         return sorted(flagged, key=lambda x: -x["complexity"])
-    except Exception:
-        return []
+    except Exception as exc:
+        return [{"line": 0, "col": 0, "code": "TOOL_ERROR",
+                 "message": f"Radon complexity analysis failed ({type(exc).__name__}).",
+                 "severity": "info", "category": "tool"}]
 
 
-def get_maintainability_index(code: str) -> int:
+def get_maintainability_index(code: str) -> int | None:
     """Return Maintainability Index (0–100). Higher = easier to maintain."""
-    if not HAS_RADON or not code.strip():
+    if not code.strip():
         return 100
+    if not HAS_RADON:
+        try:
+            import ast
+            tree = ast.parse(code)
+            decisions = sum(isinstance(n, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.IfExp)) for n in ast.walk(tree))
+            nonblank = max(sum(bool(line.strip()) for line in code.splitlines()), 1)
+            return max(0, min(100, 100 - decisions * 3 - max(nonblank - 50, 0)))
+        except SyntaxError:
+            return 0
     try:
+        import ast
+        ast.parse(code)
         mi = mi_visit(code, multi=True)
         return max(0, min(100, round(mi)))
+    except SyntaxError:
+        return 0
     except Exception:
-        return 100
+        return None
 
 
 # ─── Bandit: Security Vulnerability Scanner ──────────────────────────────────
 
 def check_security(code: str) -> list[dict]:
     """Run bandit on Python code and return security issues."""
-    if not HAS_BANDIT or not code.strip():
+    if not code.strip():
         return []
+    if not HAS_BANDIT:
+        return [{"line": 0, "col": 0, "code": "TOOL_MISSING",
+                 "message": "Bandit is unavailable; security checks were not run.",
+                 "severity": "info", "category": "security"}]
     try:
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".py", delete=False, encoding="utf-8"
@@ -274,8 +328,10 @@ def check_security(code: str) -> list[dict]:
                 os.unlink(tmp)
             except OSError:
                 pass
-    except Exception:
-        return []
+    except Exception as exc:
+        return [{"line": 0, "col": 0, "code": "TOOL_ERROR",
+                 "message": f"Bandit could not complete: {type(exc).__name__}.",
+                 "severity": "info", "category": "security"}]
 
 
 # ─── Public API ───────────────────────────────────────────────────────────────
@@ -284,8 +340,24 @@ def check_errors(code: str, language: str = "python") -> list[dict]:
     if not code.strip():
         return []
     if language == "python":
+        import ast
+        try:
+            ast.parse(code)
+        except SyntaxError as exc:
+            return [{"line": exc.lineno or 0, "col": exc.offset or 0,
+                     "code": "SyntaxError", "message": exc.msg,
+                     "severity": "error", "category": "error"}]
+        if not HAS_PYFLAKES:
+            return [{"line": 0, "col": 0, "code": "TOOL_MISSING",
+                     "message": "Pyflakes is unavailable; undefined-name and unused-import checks were not run.",
+                     "severity": "info", "category": "tool"}]
         reporter = _FlakesReporter()
-        pyflakes.api.check(code, filename="<code>", reporter=reporter)
+        try:
+            pyflakes.api.check(code, filename="<code>", reporter=reporter)
+        except Exception as exc:
+            return [{"line": 0, "col": 0, "code": "TOOL_ERROR",
+                     "message": f"Pyflakes could not complete: {type(exc).__name__}.",
+                     "severity": "info", "category": "tool"}]
         return sorted(reporter.issues, key=lambda x: x["line"])
     if language in ("javascript", "typescript"):
         return [i for i in _js_ts_checks(code) if i["category"] == "error"]
@@ -296,7 +368,7 @@ def check_style(code: str, language: str = "python") -> dict:
     if not code.strip():
         return {"issues": [], "score": 100}
 
-    if language == "python":
+    if language == "python" and HAS_PYCODESTYLE:
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".py", delete=False, encoding="utf-8"
         ) as f:
@@ -309,18 +381,31 @@ def check_style(code: str, language: str = "python") -> dict:
             )
             checker.check_all()
             issues = checker.report.issues
+        except Exception as exc:
+            issues = _generic_checks(code, language)
+            issues.append({
+                "line": 0, "col": 0, "code": "TOOL_ERROR",
+                "message": f"Pycodestyle failed ({type(exc).__name__}); basic style checks were used.",
+                "severity": "info", "category": "tool",
+            })
         finally:
             try:
                 os.unlink(temp_file)
             except OSError:
                 pass
+    elif language == "python":
+        issues = _generic_checks(code, language)
+        issues.append({"line": 0, "col": 0, "code": "TOOL_FALLBACK",
+                       "message": "Pycodestyle unavailable; using basic whitespace and line-length checks.",
+                       "severity": "info", "category": "tool"})
     elif language in ("javascript", "typescript"):
         issues = _js_ts_checks(code)
     else:
         issues = _generic_checks(code, language)
 
-    total_lines = max(len(code.splitlines()), 1)
-    penalty = min(len(issues) * 3, 100)
+    total_lines = max(sum(bool(line.strip()) for line in code.splitlines()), 1)
+    penalty_points = sum(6 if issue.get("severity") == "error" else 3 if issue.get("severity") == "warning" else 0 for issue in issues)
+    penalty = min(round(100 * penalty_points / (total_lines + 10)), 100)
     score = max(0, 100 - penalty)
     return {"issues": sorted(issues, key=lambda x: x["line"]), "score": score}
 

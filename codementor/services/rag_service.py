@@ -12,8 +12,8 @@ Pipeline:
 Usage:
     from codementor.services.rag_service import index_repo, retrieve_context, clear_repo
 
-    index_repo("github.com/owner/repo", file_dicts)   # call once after scan
-    ctx = retrieve_context("github.com/owner/repo", "how does auth work?")
+    index_repo("github.com/owner/repo", file_dicts, owner_id=verified_owner)
+    ctx = retrieve_context("github.com/owner/repo", "how does auth work?", owner_id=verified_owner)
     # pass ctx to chat_with_ai(..., rag_context=ctx)
 """
 
@@ -34,10 +34,17 @@ except Exception:
     _CHROMA_CLIENT = None
 
 # In-memory store: repo_id → list of chunk dicts
-_repo_chunks: dict[str, list[dict]] = {}
+_repo_chunks: dict[tuple[str, str], list[dict]] = {}
 
 # ChromaDB collections: repo_id → collection
-_chroma_collections: dict[str, object] = {}
+_chroma_collections: dict[tuple[str, str], object] = {}
+
+def _repo_key(owner_id: str, repo_id: str) -> tuple[str, str]:
+    return owner_id, repo_id
+
+def _collection_name(owner_id: str, repo_id: str) -> str:
+    import hashlib
+    return "repo_" + hashlib.sha256(f"{owner_id}:{repo_id}".encode()).hexdigest()[:48]
 
 
 # ─── Chunking ─────────────────────────────────────────────────────────────────
@@ -129,7 +136,7 @@ def _detect_language(filepath: str) -> str:
 
 # ─── Indexing ─────────────────────────────────────────────────────────────────
 
-def index_repo(repo_id: str, files: list[dict]) -> int:
+def index_repo(repo_id: str, files: list[dict], *, owner_id: str) -> int:
     """
     Chunk all repo files and store for retrieval.
 
@@ -148,19 +155,21 @@ def index_repo(repo_id: str, files: list[dict]) -> int:
         else:
             chunks.extend(_chunk_generic(code, path))
 
-    _repo_chunks[repo_id] = chunks
+    key = _repo_key(owner_id, repo_id)
+    _repo_chunks[key] = chunks
 
     if HAS_CHROMA and chunks:
-        _index_chroma(repo_id, chunks)
+        _index_chroma(key, chunks)
 
     return len(chunks)
 
 
-def _index_chroma(repo_id: str, chunks: list[dict]):
+def _index_chroma(repo_key: tuple[str, str], chunks: list[dict]):
     """Store chunks in ChromaDB for semantic vector search."""
     try:
         # Safe collection name
-        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", repo_id)[:60] or "repo"
+        owner_id, repo_id = repo_key
+        safe_id = _collection_name(owner_id, repo_id)
         # Delete old collection if exists
         try:
             _CHROMA_CLIENT.delete_collection(safe_id)
@@ -180,7 +189,7 @@ def _index_chroma(repo_id: str, chunks: list[dict]):
                 metadatas=[{"filepath": c["filepath"], "name": c["name"],
                             "kind": c["kind"], "line": c["line"]} for c in batch],
             )
-        _chroma_collections[repo_id] = col
+        _chroma_collections[repo_key] = col
     except Exception:
         # ChromaDB error — keyword fallback still works
         pass
@@ -188,18 +197,19 @@ def _index_chroma(repo_id: str, chunks: list[dict]):
 
 # ─── Retrieval ────────────────────────────────────────────────────────────────
 
-def retrieve_context(repo_id: str, query: str, top_k: int = 4) -> str:
+def retrieve_context(repo_id: str, query: str, top_k: int = 4, *, owner_id: str) -> str:
     """
     Return a formatted context string of the most relevant code chunks
     for the given query.  Empty string if no repo indexed.
     """
-    chunks = _repo_chunks.get(repo_id, [])
+    key = _repo_key(owner_id, repo_id)
+    chunks = _repo_chunks.get(key, [])
     if not chunks:
         return ""
 
     # Try ChromaDB semantic search first
-    if HAS_CHROMA and repo_id in _chroma_collections:
-        results = _chroma_search(repo_id, query, top_k)
+    if HAS_CHROMA and key in _chroma_collections:
+        results = _chroma_search(key, query, top_k)
         if results:
             return _format_context(results)
 
@@ -208,12 +218,12 @@ def retrieve_context(repo_id: str, query: str, top_k: int = 4) -> str:
     return _format_context(results)
 
 
-def _chroma_search(repo_id: str, query: str, top_k: int) -> list[dict]:
+def _chroma_search(repo_key: tuple[str, str], query: str, top_k: int) -> list[dict]:
     try:
-        col = _chroma_collections[repo_id]
-        res = col.query(query_texts=[query], n_results=min(top_k, len(_repo_chunks[repo_id])))
+        col = _chroma_collections[repo_key]
+        res = col.query(query_texts=[query], n_results=min(top_k, len(_repo_chunks[repo_key])))
         ids = res["ids"][0]
-        chunks = _repo_chunks[repo_id]
+        chunks = _repo_chunks[repo_key]
         id_map = {c["id"]: c for c in chunks}
         return [id_map[i] for i in ids if i in id_map]
     except Exception:
@@ -277,19 +287,21 @@ def _format_context(chunks: list[dict]) -> str:
 
 # ─── Utilities ────────────────────────────────────────────────────────────────
 
-def clear_repo(repo_id: str):
-    _repo_chunks.pop(repo_id, None)
-    if repo_id in _chroma_collections:
+def clear_repo(repo_id: str, *, owner_id: str):
+    key = _repo_key(owner_id, repo_id)
+    _repo_chunks.pop(key, None)
+    if key in _chroma_collections:
         try:
-            safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", repo_id)[:60]
+            safe_id = _collection_name(owner_id, repo_id)
             _CHROMA_CLIENT.delete_collection(safe_id)
         except Exception:
             pass
-        _chroma_collections.pop(repo_id, None)
+        _chroma_collections.pop(key, None)
 
 
-def get_repo_stats(repo_id: str) -> dict:
-    chunks = _repo_chunks.get(repo_id, [])
+def get_repo_stats(repo_id: str, *, owner_id: str) -> dict:
+    key = _repo_key(owner_id, repo_id)
+    chunks = _repo_chunks.get(key, [])
     by_kind: dict[str, int] = defaultdict(int)
     for c in chunks:
         by_kind[c["kind"]] += 1
@@ -299,5 +311,12 @@ def get_repo_stats(repo_id: str) -> dict:
         "methods":   by_kind["method"],
         "classes":   by_kind["class"],
         "files":     len(set(c["filepath"] for c in chunks)),
-        "has_chroma": HAS_CHROMA and repo_id in _chroma_collections,
+        "has_chroma": HAS_CHROMA and key in _chroma_collections,
     }
+
+
+def clear_owner_repos(*, owner_id: str) -> int:
+    keys = [key for key in set(_repo_chunks) | set(_chroma_collections) if key[0] == owner_id]
+    for _, repo_id in keys:
+        clear_repo(repo_id, owner_id=owner_id)
+    return len(keys)

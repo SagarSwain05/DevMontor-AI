@@ -107,8 +107,9 @@ def _not_supported(language: str) -> dict:
             f"To run locally:  {tip}\n\n"
             f"Tip: Use 'Analyze' to get AI code review without running."
         ),
-        "returncode": 0,
+        "returncode": None,
         "timed_out": False,
+        "unsupported": True,
     }
 
 
@@ -116,6 +117,10 @@ def _not_supported(language: str) -> dict:
 
 def run_code(code: str, language: str = "python",
              timeout: int = TIMEOUT, stdin: str = "") -> dict:
+    # This is not an OS sandbox. Never expose host execution in public mode.
+    if os.getenv("DEVMENTOR_PUBLIC_DEPLOYMENT", "false").strip().lower() in {"1", "true", "yes"}:
+        return {"stdout": "", "stderr": "Code execution is disabled on the public deployment. Use a trusted local installation.",
+                "returncode": -1, "timed_out": False, "disabled": True}
     if language == "python":
         return run_python_code(code, timeout, stdin=stdin)
     elif language == "javascript":
@@ -127,6 +132,8 @@ def run_code(code: str, language: str = "python",
 
 
 def format_terminal_output(result: dict) -> str:
+    if result.get("unsupported"):
+        return f"Not executed.\n{result['stderr']}"
     parts = []
     if result["stdout"]:
         parts.append(result["stdout"])

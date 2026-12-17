@@ -1,0 +1,18 @@
+{
+  "run_date": "2026-12-17",
+  "dataset_cases": 15,
+  "model": "qwen3:4b",
+  "embedding_model": "nomic-embed-text",
+  "index": "temporary isolated Chroma index (cleaned after the run)",
+  "project_results_files_overwritten": false,
+  "metrics": {
+    "retrieval_recall_at_4": 1.0,
+    "mrr": 1.0,
+    "source_citation_correctness": 1.0,
+    "answer_relevance": 0.9191866666666667,
+    "refusal_accuracy": 1.0,
+    "overall_pass_rate": 1.0,
+    "mean_latency_ms": 22680.327999999998
+  },
+  "note": "Actual aggregate output from evaluation.run_eval.main during the privacy-isolation pass. Case-level results remain in the earlier evaluation/results.json and evaluation/report.md run."
+}

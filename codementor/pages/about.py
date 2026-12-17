@@ -7,12 +7,14 @@ from codementor.components.theme import COLORS
 
 TECH_ITEMS = [
     ("Reflex", "Python-based full-stack web framework", "#58a6ff", "layers"),
-    ("Python AST", "Built-in abstract syntax tree parser", "#3fb950", "git-branch"),
+    ("Python AST", "Built-in abstract syntax tree parser", "#3fb950", "git_branch"),
     ("pyflakes", "Static error and bug detection", "#f85149", "circle_x"),
     ("pycodestyle", "PEP8 compliance checker", "#d29922", "square_check"),
-    ("Gemini 1.5 Flash", "Google's fast multimodal LLM for AI analysis", "#bc8cff", "bot"),
+    ("Ollama + Qwen3 4B", "Local model for grounded RAG answers", "#bc8cff", "bot"),
+    ("Nomic Embeddings", "Local embeddings for document search", "#58a6ff", "search"),
+    ("ChromaDB + BM25", "Persistent vector and keyword retrieval", "#3fb950", "database"),
+    ("Langfuse", "Optional model and retrieval tracing", "#ffa657", "activity"),
     ("networkx + matplotlib", "Control flow graph generation and rendering", "#ffa657", "git_fork"),
-    ("PostgreSQL / Neon.tech", "Serverless PostgreSQL database", "#58a6ff", "database"),
     ("SQLModel", "Type-safe ORM built on SQLAlchemy + Pydantic", "#3fb950", "table"),
 ]
 
@@ -38,8 +40,14 @@ MODULES = [
     {
         "number": "04",
         "title": "AI Optimization Suggestions",
-        "description": "Gemini 1.5 Flash analyzes your code for efficiency, readability, and best practices. Returns complexity analysis, before/after snippets, and actionable tips.",
+        "description": "The configured AI provider reviews code for efficiency, readability, and best practices. Local Ollama is supported; cloud providers are optional.",
         "color": "#bc8cff",
+    },
+    {
+        "number": "06",
+        "title": "Project Knowledge Assistant",
+        "description": "Index TXT, Markdown, and Python documents, retrieve evidence with BM25 and vector search, then answer with citations or refuse unsupported questions.",
+        "color": "#58a6ff",
     },
     {
         "number": "05",
@@ -123,12 +131,12 @@ def about() -> rx.Component:
                 # Header
                 rx.vstack(
                     rx.badge("Open Source Project", color_scheme="green", variant="soft"),
-                    rx.heading("About AI Code Reviewer",
+                    rx.heading("About DevMentor-AI",
                                size="8", color=COLORS["text_primary"],
                                font_weight="800"),
                     rx.text(
-                        "An AI-powered code review platform designed to help students "
-                        "and developers write better, cleaner, and more efficient Python code.",
+                        "Your AI-powered coding mentor for code review, debugging, local analysis, "
+                        "and source-grounded project knowledge.",
                         font_size="16px",
                         color=COLORS["text_secondary"],
                         line_height="1.7",
@@ -155,7 +163,8 @@ def about() -> rx.Component:
                     ),
 
                     rx.separator(orientation="vertical", color=COLORS["border"],
-                                 height="auto"),
+                                 height="auto",
+                                 display=rx.breakpoints({"0px": "none", "768px": "block"})),
 
                     # Right: Tech stack + project info
                     rx.vstack(
@@ -188,7 +197,7 @@ def about() -> rx.Component:
                         ),
                         rx.hstack(
                             rx.icon("code", size=14, color=COLORS["text_muted"]),
-                            rx.text("Languages supported: Python (more coming soon)",
+                            rx.text("Languages: Python, JavaScript, and TypeScript execution; broader static analysis support.",
                                     font_size="13px", color=COLORS["text_secondary"]),
                             spacing="2",
                             align="center",
@@ -200,7 +209,7 @@ def about() -> rx.Component:
                         rx.link(
                             rx.button(
                                 rx.icon("play", size=14),
-                                "Try the Analyzer",
+                                "Start Mentoring",
                                 color_scheme="blue",
                                 variant="solid",
                                 size="2",
@@ -208,8 +217,8 @@ def about() -> rx.Component:
                             href="/analyze",
                         ),
 
-                        width="380px",
-                        min_width="380px",
+                        width=rx.breakpoints({"0px": "100%", "768px": "380px"}),
+                        min_width="0",
                         spacing="2",
                         align="start",
                     ),
@@ -218,11 +227,12 @@ def about() -> rx.Component:
                     align="start",
                     width="100%",
                     padding_top="32px",
+                    flex_direction=rx.breakpoints({"0px": "column", "768px": "row"}),
                 ),
 
                 spacing="0",
                 width="100%",
-                padding="32px 48px",
+                padding=rx.breakpoints({"0px": "24px 20px", "768px": "32px 48px"}),
                 max_width="1200px",
                 margin="0 auto",
             ),

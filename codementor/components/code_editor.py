@@ -1,6 +1,7 @@
 """Code editor + toolbar component."""
 
 import reflex as rx
+from codementor.deployment import public_mode
 from codementor.state import State
 from codementor.components.theme import COLORS, CODE_EDITOR_STYLE
 
@@ -40,10 +41,18 @@ def toolbar() -> rx.Component:
             rx.text("Run", font_size="13px"),
             on_click=State.run_code,
             loading=State.is_running,
+            disabled=public_mode(),
             color_scheme="green",
             variant="solid",
             size="1",
             _hover={"opacity": "0.85"},
+        ),
+
+        rx.cond(
+            public_mode(),
+            rx.text("Run Code is disabled on the public service; use a trusted local installation.",
+                    font_size="10px", color=COLORS["accent_yellow"]),
+            rx.box(),
         ),
 
         # Analyze button
@@ -56,6 +65,16 @@ def toolbar() -> rx.Component:
             variant="solid",
             size="1",
             _hover={"opacity": "0.85"},
+        ),
+
+        rx.cond(
+            State.is_ai_recommending,
+            rx.hstack(
+                rx.spinner(size="1", color=COLORS["accent_purple"]),
+                rx.text("AI recommendations…", font_size="11px", color=COLORS["accent_purple"]),
+                spacing="1", align="center", role="status", aria_live="polite",
+            ),
+            rx.box(),
         ),
 
         # Ask AI button
@@ -71,7 +90,7 @@ def toolbar() -> rx.Component:
 
         # GitHub import button
         rx.button(
-            rx.icon("github", size=14),
+            rx.icon("git_branch", size=14),
             rx.text("GitHub", font_size="13px"),
             on_click=State.open_github_import,
             color_scheme="gray",
@@ -141,16 +160,16 @@ def toolbar() -> rx.Component:
 
         # Style score badge
         rx.cond(
-            State.style_score > 0,
+            State.quality_score_status == "available",
             rx.badge(
                 rx.hstack(
                     rx.icon("award", size=12),
-                    rx.text(f"Style: {State.style_score}/100"),
+                    rx.text("Quality: ", State.quality_score, "/100 ", State.quality_grade),
                     spacing="1",
                 ),
                 color_scheme=rx.cond(
-                    State.style_score >= 80, "green",
-                    rx.cond(State.style_score >= 50, "yellow", "red")
+                    State.quality_score >= 80, "green",
+                    rx.cond(State.quality_score >= 60, "yellow", "red")
                 ),
                 variant="soft",
                 font_size="12px",
@@ -165,6 +184,10 @@ def toolbar() -> rx.Component:
         background=COLORS["bg_secondary"],
         border_bottom=f"1px solid {COLORS['border']}",
         height="48px",
+        min_height="48px",
+        flex_wrap="wrap",
+        flex_shrink="0",
+        class_name="editor-toolbar",
     )
 
 
@@ -188,11 +211,12 @@ def code_editor_area() -> rx.Component:
         toolbar(),
         rx.hstack(
             # Uncontrolled textarea — using default_value + key avoids cursor-jump.
-            # key=current_file remounts the element on file switch so new content loads.
+            # A programmatic replacement bumps editor_revision, remounting the
+            # uncontrolled field without forcing rerenders on each keystroke.
             # on_blur syncs content to state when user moves focus away.
             rx.el.textarea(
                 default_value=State.code,
-                key=State.current_file,
+                key=State.editor_key,
                 on_blur=State.set_code,
                 placeholder="# Paste or type your code here...\n# Click ▶ Run to execute  |  🔍 Analyze to review",
                 spell_check=False,
@@ -212,4 +236,5 @@ def code_editor_area() -> rx.Component:
         height="100%",
         min_width="0",
         overflow="hidden",
+        class_name="code-editor-workspace",
     )

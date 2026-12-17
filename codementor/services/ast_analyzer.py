@@ -78,6 +78,7 @@ def analyze_ast(code: str) -> dict[str, Any]:
         "imports": [],
         "complexity": 0,
         "line_count": len(code.splitlines()),
+        "nonblank_line_count": sum(bool(line.strip()) for line in code.splitlines()),
         "node_count": 0,
     }
 

@@ -1,0 +1,8 @@
+mentor.example.com {
+    encode zstd gzip
+    request_body {
+        max_size 22MB
+    }
+    # Reflex production serves the frontend and WebSocket backend on one port.
+    reverse_proxy 127.0.0.1:3000
+}

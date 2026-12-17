@@ -36,7 +36,7 @@ def settings() -> rx.Component:
                     rx.heading("Settings",
                                size="7", color=COLORS["text_primary"],
                                font_weight="700"),
-                    rx.text("Configure AI Code Reviewer for your setup.",
+                    rx.text("Configure DevMentor-AI for your setup.",
                             font_size="14px", color=COLORS["text_secondary"]),
                     spacing="1",
                     margin_bottom="32px",
@@ -51,12 +51,12 @@ def settings() -> rx.Component:
                     rx.vstack(
                         rx.hstack(
                             rx.vstack(
-                                rx.text("Free · Unlimited · Private · No API key needed",
+                                rx.text("No provider API key · Self-hosted · Limited by available hardware",
                                         font_size="13px", font_weight="500",
                                         color=COLORS["text_secondary"]),
                                 rx.text(
-                                    "Run powerful coding LLMs directly on your machine. "
-                                    "The app auto-detects Ollama — just start it and it works.",
+                                    "Run a coding model on your configured Ollama server. "
+                                    "Requests remain on that Ollama host; the app checks the configured endpoint and model.",
                                     font_size="12px", color=COLORS["text_muted"],
                                     line_height="1.5",
                                 ),
@@ -79,7 +79,7 @@ def settings() -> rx.Component:
                                 rx.text("Model", font_size="12px",
                                         color=COLORS["text_muted"]),
                                 rx.input(
-                                    placeholder="qwen2.5-coder:7b",
+                                    placeholder="qwen3:4b",
                                     value=State.ollama_model_input,
                                     on_change=State.set_ollama_model_input,
                                     size="2",
@@ -112,15 +112,15 @@ def settings() -> rx.Component:
                                         font_size="11px", font_family="monospace",
                                         color=COLORS["accent_green"],
                                         background="transparent"),
-                                rx.code("2. ollama serve",
+                                rx.code("2. Confirm Ollama is running at the configured endpoint",
                                         font_size="11px", font_family="monospace",
                                         color=COLORS["accent_green"],
                                         background="transparent"),
-                                rx.code("3. ollama pull qwen2.5-coder:7b",
+                                rx.code("3. ollama pull qwen3:4b",
                                         font_size="11px", font_family="monospace",
                                         color=COLORS["accent_green"],
                                         background="transparent"),
-                                rx.text("Reload the page — AI works automatically!",
+                                rx.text("Save the model name, then retry your assistant request.",
                                         font_size="11px",
                                         color=COLORS["text_muted"]),
                                 spacing="1", align="start",
@@ -132,9 +132,9 @@ def settings() -> rx.Component:
                             width="100%",
                         ),
                         rx.hstack(
-                            rx.badge("qwen2.5-coder:7b", color_scheme="green",
+                            rx.badge("qwen3:4b", color_scheme="green",
                                      variant="soft", font_size="10px"),
-                            rx.badge("deepseek-coder:6.7b", color_scheme="blue",
+                            rx.badge("nomic-embed-text", color_scheme="blue",
                                      variant="soft", font_size="10px"),
                             rx.badge("codellama:7b", color_scheme="purple",
                                      variant="soft", font_size="10px"),
@@ -209,7 +209,7 @@ def settings() -> rx.Component:
 
                 # GitHub integration section
                 settings_section(
-                    "GitHub Integration", "github",
+                    "GitHub Integration", "git_branch",
                     rx.vstack(
                         rx.text(
                             "GitHub Personal Access Token",
@@ -286,6 +286,73 @@ def settings() -> rx.Component:
                         ),
                         spacing="3",
                         width="100%",
+                    ),
+                ),
+
+                settings_section(
+                    "Privacy & Storage", "shield_check",
+                    rx.vstack(
+                        rx.hstack(
+                            rx.vstack(
+                                rx.text("Private anonymous browser workspace active",
+                                        font_size="13px", font_weight="600",
+                                        color=COLORS["text_primary"]),
+                                rx.text("Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie. This is not an account: clearing cookies or changing browser profiles changes workspace access. People sharing one browser profile share its workspace.",
+                                        font_size="12px", color=COLORS["text_muted"],
+                                        line_height="1.55"),
+                                spacing="1", align="start", flex="1",
+                            ),
+                            rx.badge("Private workspace", color_scheme="green", variant="soft"),
+                            width="100%", align="start",
+                        ),
+                        rx.hstack(
+                            rx.vstack(
+                                rx.text("Save future audit history", font_size="13px",
+                                        font_weight="500", color=COLORS["text_secondary"]),
+                                rx.text("When off, completed analysis still works but new audits are not persisted.",
+                                        font_size="11px", color=COLORS["text_muted"]),
+                                spacing="1", align="start", flex="1",
+                            ),
+                            rx.switch(checked=State.save_audit_history,
+                                      on_change=State.set_audit_history_enabled),
+                            width="100%", align="center",
+                        ),
+                        rx.hstack(
+                            rx.button("Export my audit history", on_click=State.export_my_audit_history,
+                                      variant="soft", size="2"),
+                            rx.alert_dialog.root(
+                                rx.alert_dialog.trigger(rx.button("Clear my audit history", color_scheme="red", variant="soft", size="2")),
+                                rx.alert_dialog.content(
+                                    rx.alert_dialog.title("Clear this workspace's audit history?"),
+                                    rx.alert_dialog.description("Only audit records belonging to this browser workspace will be deleted. This cannot be undone."),
+                                    rx.flex(rx.alert_dialog.cancel(rx.button("Cancel", variant="soft")),
+                                            rx.alert_dialog.action(rx.button("Clear audits", color_scheme="red", on_click=State.clear_my_audit_history)),
+                                            spacing="3", justify="end", margin_top="16px"),
+                                ),
+                            ),
+                            rx.alert_dialog.root(
+                                rx.alert_dialog.trigger(rx.button("Clear uploaded documents", color_scheme="red", variant="soft", size="2")),
+                                rx.alert_dialog.content(
+                                    rx.alert_dialog.title("Clear private uploaded documents?"),
+                                    rx.alert_dialog.description("Private uploaded files and their vector chunks will be removed. Shared sample documents remain available."),
+                                    rx.flex(rx.alert_dialog.cancel(rx.button("Cancel", variant="soft")),
+                                            rx.alert_dialog.action(rx.button("Clear documents", color_scheme="red", on_click=State.clear_my_documents)),
+                                            spacing="3", justify="end", margin_top="16px"),
+                                ),
+                            ),
+                            width="100%", flex_wrap="wrap", spacing="2",
+                        ),
+                        rx.alert_dialog.root(
+                            rx.alert_dialog.trigger(rx.button("Reset my private workspace", color_scheme="red", variant="outline", size="2")),
+                            rx.alert_dialog.content(
+                                rx.alert_dialog.title("Reset this private workspace?"),
+                                rx.alert_dialog.description("This permanently clears this workspace's audits, snippets, uploaded documents and private in-memory repository indexes. Shared sample knowledge and other browser workspaces are not affected."),
+                                rx.flex(rx.alert_dialog.cancel(rx.button("Cancel", variant="soft")),
+                                        rx.alert_dialog.action(rx.button("Reset workspace", color_scheme="red", on_click=State.reset_private_workspace)),
+                                        spacing="3", justify="end", margin_top="16px"),
+                            ),
+                        ),
+                        spacing="4", width="100%",
                     ),
                 ),
 

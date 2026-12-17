@@ -23,6 +23,22 @@ def nav_link(label: str, href: str) -> rx.Component:
     )
 
 
+def mobile_nav_link(label: str, href: str) -> rx.Component:
+    return rx.link(
+        label,
+        href=href,
+        on_click=State.close_mobile_nav,
+        color=COLORS["text_primary"],
+        font_size="14px",
+        font_weight="500",
+        text_decoration="none",
+        padding="12px 16px",
+        border_radius="6px",
+        width="100%",
+        _hover={"background": COLORS["bg_tertiary"]},
+    )
+
+
 def brand_logo() -> rx.Component:
     return rx.link(
         rx.hstack(
@@ -38,9 +54,9 @@ def brand_logo() -> rx.Component:
                 box_shadow="0 2px 8px rgba(88,166,255,0.35)",
             ),
             rx.vstack(
-                rx.text("AI Code Reviewer", font_size="15px", font_weight="700",
+                rx.text("DevMentor-AI", font_size="15px", font_weight="700",
                         color=COLORS["text_primary"], line_height="1"),
-                rx.text("Powered by Ollama", font_size="10px",
+                rx.text("Your AI-powered coding mentor.", font_size="10px",
                         color=COLORS["text_muted"], line_height="1"),
                 spacing="0",
                 align="start",
@@ -56,7 +72,7 @@ def brand_logo() -> rx.Component:
 
 def notification_toast() -> rx.Component:
     return rx.cond(
-        State.notification != "",
+        (State.notification != "") | (State.workspace_initialization_error != ""),
         rx.box(
             rx.hstack(
                 rx.cond(
@@ -68,14 +84,32 @@ def notification_toast() -> rx.Component:
                         rx.icon("info", size=16, color=COLORS["accent_blue"]),
                     ),
                 ),
-                rx.text(State.notification, font_size="13px",
+                rx.text(
+                    rx.cond(State.workspace_initialization_error != "",
+                            State.workspace_initialization_error, State.notification),
+                    font_size="13px",
                         color=COLORS["text_primary"]),
-                rx.icon_button(
-                    rx.icon("x", size=12),
-                    on_click=State.clear_notification,
-                    size="1",
-                    variant="ghost",
-                    color=COLORS["text_muted"],
+                rx.cond(
+                    State.workspace_initialization_error != "",
+                    rx.button(
+                        "Retry",
+                        on_click=State.retry_workspace_initialization,
+                        size="1",
+                        variant="soft",
+                        color_scheme="blue",
+                    ),
+                    rx.box(),
+                ),
+                rx.cond(
+                    State.workspace_initialization_error == "",
+                    rx.icon_button(
+                        rx.icon("x", size=12),
+                        on_click=State.clear_notification,
+                        size="1",
+                        variant="ghost",
+                        color=COLORS["text_muted"],
+                    ),
+                    rx.box(),
                 ),
                 spacing="2",
                 align="center",
@@ -105,6 +139,7 @@ def navbar() -> rx.Component:
                 nav_link("History", "/history"),
                 nav_link("About", "/about"),
                 spacing="1",
+                display=rx.breakpoints({"0px": "none", "768px": "flex"}),
             ),
             rx.spacer(),
             rx.hstack(
@@ -112,7 +147,7 @@ def navbar() -> rx.Component:
                 rx.link(
                     rx.button(
                         rx.icon("play", size=14),
-                        "Start Reviewing",
+                        "Start Mentoring",
                         size="2",
                         color_scheme="blue",
                         variant="solid",
@@ -125,6 +160,7 @@ def navbar() -> rx.Component:
                     ),
                     href="/analyze",
                     text_decoration="none",
+                    class_name="navbar-cta",
                 ),
                 rx.link(
                     rx.icon_button(
@@ -139,7 +175,7 @@ def navbar() -> rx.Component:
                 ),
                 rx.link(
                     rx.icon_button(
-                        rx.icon("github", size=16),
+                        rx.icon("git_branch", size=16),
                         variant="ghost",
                         color=COLORS["text_secondary"],
                         size="2",
@@ -148,10 +184,11 @@ def navbar() -> rx.Component:
                     ),
                     href="https://github.com/saanvi-sahoo",
                     is_external=True,
+                    class_name="navbar-social-link",
                 ),
                 rx.link(
                     rx.icon_button(
-                        rx.icon("github", size=16),
+                        rx.icon("git_branch", size=16),
                         variant="ghost",
                         color=COLORS["text_secondary"],
                         size="2",
@@ -160,6 +197,16 @@ def navbar() -> rx.Component:
                     ),
                     href="https://github.com/SagarSwain05",
                     is_external=True,
+                    class_name="navbar-social-link",
+                ),
+                rx.icon_button(
+                    rx.icon("menu", size=18),
+                    on_click=State.toggle_mobile_nav,
+                    variant="ghost",
+                    color=COLORS["text_secondary"],
+                    size="2",
+                    display=rx.breakpoints({"0px": "flex", "768px": "none"}),
+                    aria_label="Toggle navigation",
                 ),
                 spacing="2",
                 align="center",
@@ -167,6 +214,28 @@ def navbar() -> rx.Component:
             width="100%",
             align="center",
             spacing="6",
+        ),
+        rx.cond(
+            State.mobile_nav_open,
+            rx.vstack(
+                mobile_nav_link("Home", "/"),
+                mobile_nav_link("Start Mentoring", "/analyze"),
+                mobile_nav_link("History", "/history"),
+                mobile_nav_link("About", "/about"),
+                mobile_nav_link("Settings", "/settings"),
+                spacing="1",
+                padding="10px",
+                background=COLORS["bg_secondary"],
+                border_bottom=f"1px solid {COLORS['border']}",
+                box_shadow="0 16px 32px rgba(0,0,0,0.35)",
+                position="absolute",
+                top="56px",
+                left="0",
+                right="0",
+                z_index="201",
+                display=rx.breakpoints({"0px": "flex", "768px": "none"}),
+            ),
+            rx.box(),
         ),
         **NAVBAR_STYLE,
     )

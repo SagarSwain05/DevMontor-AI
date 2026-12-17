@@ -1,3 +1,6 @@
+.states
+assets/external/
+.web
 # Python
 __pycache__/
 *.py[cod]
@@ -16,12 +19,12 @@ env/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Reflex build artifacts
 .web/
 uploaded_files/
 *.db
-alembic/versions/
 
 # macOS
 .DS_Store
@@ -32,3 +35,16 @@ alembic/versions/
 
 # Logs
 *.log
+
+# Local persistent RAG vector index
+/data/chroma/
+
+# Generated Reflex lockfiles and private user-uploaded RAG documents
+/reflex.lock/
+/codementor/rag_lab/uploads/
+
+# Test/type/lint caches and SQLite sidecars
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.sqlite3

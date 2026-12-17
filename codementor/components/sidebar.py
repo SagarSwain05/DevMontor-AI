@@ -3,6 +3,7 @@
 import reflex as rx
 from codementor.state import State
 from codementor.components.theme import COLORS, SIDEBAR_STYLE
+from codementor.components.quality_score import quality_score_summary
 
 
 def file_item(file: dict) -> rx.Component:
@@ -211,6 +212,7 @@ def sidebar() -> rx.Component:
                         ),
                         spacing="1",
                     ),
+                    quality_score_summary(compact=True),
                     spacing="2",
                     padding="4px 12px 10px 12px",
                 ),
@@ -219,6 +221,7 @@ def sidebar() -> rx.Component:
             **SIDEBAR_STYLE,
             display="flex",
             flex_direction="column",
+            class_name="sidebar-panel",
         ),
         rx.box(),
     )

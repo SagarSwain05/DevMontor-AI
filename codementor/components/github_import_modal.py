@@ -24,7 +24,7 @@ def github_import_modal() -> rx.Component:
                 # ── Header ────────────────────────────────────────────────
                 rx.hstack(
                     rx.hstack(
-                        rx.icon("github", size=18, color=COLORS["text_primary"]),
+                        rx.icon("git_branch", size=18, color=COLORS["text_primary"]),
                         rx.heading("Import from GitHub", size="4",
                                    color=COLORS["text_primary"], font_weight="700"),
                         spacing="2",
@@ -242,7 +242,7 @@ def github_import_modal() -> rx.Component:
                         ),
                     ),
                     rx.button(
-                        rx.icon("github", size=14),
+                        rx.icon("git_branch", size=14),
                         "Import",
                         on_click=State.import_from_github,
                         loading=State.github_is_fetching,
