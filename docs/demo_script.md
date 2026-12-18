@@ -14,9 +14,9 @@ For a live trace, configure Langfuse and run the academic public-data workflow.
 | 4:00–5:15 | Open Langfuse and inspect the latest public academic trace: root RAG chain, vector/BM25 retrieval, fusion, Qwen generation, model/session metadata, latency, and token counts. Only claim fields visible in this run. |
 | 5:15–6:15 | Show the 15-case local evaluation report and distinguish Recall@4/MRR/citation/refusal/latency from deterministic token-overlap answer relevance. Show the Langfuse Dataset experiment only if its run completed and is visible. |
 | 6:15–7:00 | Present the failure-to-fix: e08 Qwen output truncation/analysis-style response, the extraction/output-budget correction, and recorded before/after scores. Note any missing original trace honestly. |
-| 7:00–8:45 | Demonstrate existing code analysis, quality score, AI optimization preview and explicit apply/revert flow. Mention that code execution is disabled in public mode. |
+| 7:00–8:45 | In the local Reflex workspace, run Analyze and review findings/quality, ask the AI Mentor to explain a function, preview an optimization, apply it with confirmation, revert it, and show the AST control-flow graph. Mention that code execution is disabled in public mode. |
 | 8:45–9:30 | Show GitHub repository import and persistent audit history; point out browser-workspace privacy boundaries and hosted-server processing disclosure. |
-| 9:30–10:00 | Give reproduction commands, known limitations, and the final checklist status. The local Reflex/Ollama app remains the academic demo; optionally show both preliminary Hugging Face Spaces as separate hosted adaptations. State that cloud generation evaluation remains pending. |
+| 9:30–10:00 | Give reproduction commands, known limitations, and the final checklist status. The local Reflex/Ollama app remains the academic demo; optionally open [Sagar's Space](https://sagarswain-devmentor-ai.hf.space) and [Saanvi's Space](https://saanvisahoo26-devmentor-ai.hf.space) as separate hosted adaptations. State that cloud generation evaluation remains pending. |
 
 ## Reproduction commands
 
