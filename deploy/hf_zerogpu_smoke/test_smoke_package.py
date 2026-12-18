@@ -335,7 +335,7 @@ class DeploymentPackageTests(unittest.TestCase):
             def launch(self, **kwargs): self.launch_config = kwargs; return self
 
         fake_gradio = ModuleType("gradio")
-        for name in ("Blocks", "Tabs", "Tab", "Row", "Column", "State", "BrowserState",
+        for name in ("Blocks", "Tabs", "Tab", "Row", "Column", "Accordion", "State", "BrowserState",
                      "HTML", "Markdown", "File", "Button", "Dropdown", "Textbox", "Code",
                      "Chatbot", "Checkbox", "JSON", "Image", "ClearButton"):
             setattr(fake_gradio, name, type(name, (Element,), {}))
@@ -353,13 +353,13 @@ class DeploymentPackageTests(unittest.TestCase):
             self.assertTrue(hasattr(app.demo, "launch_config"))
             self.assertEqual(app.demo.queue_config["default_concurrency_limit"], 1)
             self.assertIn("max_file_size", app.demo.launch_config)
+            self.assertIn("theme", app.demo.launch_config)
+            self.assertIn("css", app.demo.launch_config)
             self.assertFalse(app.run_button.config["interactive"])
             self.assertNotIn("type", app.chatbot.config)
-            self.assertEqual(app.demo.config["theme"].tokens["body_background_fill"], "#0b1020")
-            self.assertEqual(app.demo.config["theme"].tokens["body_background_fill_dark"], "#0b1020")
-            self.assertIn(":root { color-scheme:dark", app.demo.config["css"])
-            self.assertNotIn("theme", app.demo.launch_config)
-            self.assertNotIn("css", app.demo.launch_config)
+            self.assertEqual(app.demo.launch_config["theme"].tokens["body_background_fill"], "#0b1020")
+            self.assertEqual(app.demo.launch_config["theme"].tokens["body_background_fill_dark"], "#0b1020")
+            self.assertIn(":root { color-scheme:dark", app.demo.launch_config["css"])
             with tempfile.TemporaryDirectory() as temporary, \
                  patch.object(audit_store, "DEFAULT_DB", Path(temporary) / "audits.sqlite3"):
                 token, _ = app.initialize_workspace("")
@@ -369,19 +369,38 @@ class DeploymentPackageTests(unittest.TestCase):
                 analysis_state = analyzed[4]
                 self.assertIn("audit_id", analysis_state)
                 candidate = "def value():\n    return 2\n"
+                class ZeroGPUQuotaExceeded(RuntimeError):
+                    pass
+                with patch.object(app, "generate_recommendations", side_effect=ZeroGPUQuotaExceeded("quota")):
+                    recommendation, recommendation_metrics = app.recommendations_action(
+                        source, "python", analysis_state, token,
+                    )
+                self.assertIn("free ZeroGPU quota", recommendation)
+                self.assertEqual(recommendation_metrics["failure_category"], "quota")
+                with patch.object(app, "generate_optimized_source", side_effect=ZeroGPUQuotaExceeded("quota")):
+                    failed_preview = app.optimize_action(source, "python", "sample.py", analysis_state, token)
+                self.assertEqual(failed_preview[1], "")
+                self.assertEqual(failed_preview[2], {})
+                self.assertFalse(failed_preview[4]["interactive"])
+                self.assertFalse(failed_preview[5]["value"])
+                self.assertEqual(source, "def value():\n    return 1\n")
                 with patch.object(app, "generate_optimized_source", return_value={
                     "optimized_code": candidate, "summary": "Simplified return", "changes": ["Update result"], "validated": True,
                 }):
                     preview = app.optimize_action(source, "python", "sample.py", analysis_state, token)
                 optimization_state = preview[2]
-                applied, _status, optimization_state = app.apply_action(
+                applied, _status, optimization_state, apply_update, confirm_update = app.apply_action(
                     source, candidate, "sample.py", "python", optimization_state, True, token,
                 )
                 self.assertEqual(applied, candidate)
+                self.assertFalse(apply_update["interactive"])
+                self.assertFalse(confirm_update["value"])
                 audit = app.open_history_item(analysis_state["audit_id"], app._owner(token))
                 self.assertTrue(audit["optimization"]["applied"])
-                restored, _status, _state = app.revert_action(optimization_state, token)
+                restored, _status, _state, apply_update, confirm_update = app.revert_action(optimization_state, token)
                 self.assertEqual(restored, source)
+                self.assertTrue(apply_update["interactive"])
+                self.assertFalse(confirm_update["value"])
                 audit = app.open_history_item(analysis_state["audit_id"], app._owner(token))
                 self.assertFalse(audit["optimization"]["applied"])
                 with patch.dict(os.environ, {"DEVMENTOR_SPACE_DATA": temporary}), \
@@ -420,17 +439,66 @@ class DeploymentPackageTests(unittest.TestCase):
             }):
                 preview = app.optimize_action(source, "python", "sample.py", analysis_state, token)
             optimization_state = preview[2]
-            applied, _status, optimization_state = app.apply_action(
+            applied, _status, optimization_state, apply_update, confirm_update = app.apply_action(
                 source, candidate, "sample.py", "python", optimization_state, True, token,
             )
             self.assertEqual(applied, candidate)
+            self.assertFalse(apply_update["interactive"])
+            self.assertFalse(confirm_update["value"])
             audit = app.open_history_item(analysis_state["audit_id"], app._owner(token))
             self.assertTrue(audit["optimization"]["applied"])
-            restored, _status, _state = app.revert_action(optimization_state, token)
+            restored, _status, _state, apply_update, confirm_update = app.revert_action(optimization_state, token)
             self.assertEqual(restored, source)
+            self.assertTrue(apply_update["interactive"])
+            self.assertFalse(confirm_update["value"])
             audit = app.open_history_item(analysis_state["audit_id"], app._owner(token))
             self.assertFalse(audit["optimization"]["applied"])
         sys.modules.pop("app", None)
+
+    def test_zero_gpu_durations_cover_generation_budgets(self):
+        with patch.dict(os.environ, {"DEVMENTOR_TEST_MODE": "true"}):
+            sys.modules.pop("cloud_models", None)
+            import cloud_models
+            self.assertGreaterEqual(cloud_models.generate_rag_answer._spaces_gpu_duration, 90)
+            self.assertGreaterEqual(cloud_models.generate_chat_answer._spaces_gpu_duration, 120)
+            self.assertGreaterEqual(cloud_models.generate_recommendations._spaces_gpu_duration, 120)
+            self.assertGreaterEqual(cloud_models.generate_optimized_source._spaces_gpu_duration, 180)
+        sys.modules.pop("cloud_models", None)
+
+    def test_quality_dashboard_renders_scores_bars_latency_and_severity(self):
+        import cloud_backend
+        quality = {
+            "overall_score": 85, "grade": "B",
+            "weights": {"correctness":30,"security":25,"maintainability":20,"readability":15,"complexity":10},
+            "category_scores": {"correctness":72,"security":100,"maintainability":100,"readability":60,"complexity":98},
+            "category_status": {key:"available" for key in ("correctness","security","maintainability","readability","complexity")},
+            "severity_counts": {"error":2,"warning":1,"info":0},
+        }
+        rendered = cloud_backend.quality_markdown(quality, elapsed_ms=12.5, finding_count=3)
+        for expected in ("85/100", "Grade B", "Correctness", "Security", "Maintainability", "Readability and style", "Complexity", "█", "12.5 ms", "2 errors"):
+            self.assertIn(expected, rendered)
+
+    def test_gpu_error_classification_is_specific_without_claiming_quota(self):
+        class ZeroGPUQuotaExceeded(RuntimeError):
+            pass
+        from cloud_backend import model_error_message
+        category, message = model_error_message("AI Mentor", ZeroGPUQuotaExceeded("quota unavailable"))
+        self.assertEqual(category, "quota")
+        self.assertIn("free ZeroGPU quota", message)
+        category, message = model_error_message("Optimization", RuntimeError("CUDA RuntimeError"))
+        self.assertEqual(category, "gpu_task_failed")
+        self.assertIn("does not confirm quota exhaustion", message)
+        self.assertIn("No result was applied", message)
+
+    def test_issue_markdown_escapes_source_derived_text(self):
+        import cloud_backend
+        rendered = cloud_backend.issues_markdown({"issues": [{
+            "severity":"error", "code":"Unsafe", "line":3,
+            "message":"bad <script>alert(1)</script> | value",
+        }]})
+        self.assertIn("&lt;script&gt;", rendered)
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("1 errors", rendered)
 
 
 if __name__ == "__main__":

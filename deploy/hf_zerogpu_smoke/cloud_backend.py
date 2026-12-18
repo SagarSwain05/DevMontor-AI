@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from html import escape
 import json
 import logging
 import re
@@ -23,6 +24,41 @@ MAX_SOURCE_CHARS = 100_000
 MAX_REPO_FILES = 30
 MAX_REPO_FILE_BYTES = 100_000
 _SECRET_PATH = re.compile(r"(?i)(?:^|/)(?:\.env(?:\..*)?|credentials?|secrets?|id_rsa|id_ed25519)(?:/|$)")
+
+
+def model_error_message(action: str, exc: Exception) -> tuple[str, str]:
+    """Describe model failures without exposing provider internals or retrying."""
+    kind = type(exc).__name__
+    detail = str(exc).lower()
+    if "zerogpuquotaexceeded" in kind.lower() or "quota" in detail:
+        return "quota", (
+            f"**{action} is unavailable:** free ZeroGPU quota is exhausted or unavailable. "
+            "No automatic retry was made. Static analysis and control-flow analysis remain available; "
+            "try model actions after the free quota resets."
+        )
+    if "already running" in detail or "short-term model request limit" in detail:
+        return "rate_limited", f"**{action} is waiting:** a request is already active or this workspace reached its request limit. Wait before retrying."
+    if (
+        "zerogputaskexception" in kind.lower()
+        or ("gpu" in detail and ("runtime" in detail or "allocation" in detail))
+        or "cuda" in detail or "cudnn" in detail or "device-side" in detail
+    ):
+        return "gpu_task_failed", (
+            f"**{action} did not complete:** ZeroGPU allocation or execution failed. This does not confirm quota exhaustion. "
+            "No result was applied; check Space availability and retry once when it is ready."
+        )
+    if isinstance(exc, TimeoutError) or "timeout" in kind.lower() or "timed out" in detail:
+        return "timeout", f"**{action} timed out.** No result was applied. Retry only after the current request has stopped."
+    if isinstance(exc, ValueError):
+        return "invalid_request", f"**{action} could not run:** {escape(str(exc), quote=False)}"
+    return "model_error", (
+        f"**{action} failed ({escape(kind, quote=False)}).** No result was applied. "
+        "The failure was logged for diagnosis; there is no automatic retry."
+    )
+
+
+def model_error_metrics(exc: Exception, category: str) -> dict:
+    return {"status": "unavailable", "failure_category": category, "error_type": type(exc).__name__}
 
 
 def _safe_filename(filename: str) -> str:
@@ -180,22 +216,70 @@ def _language_for_path(path: str) -> str:
 def issues_markdown(result: dict) -> str:
     issues = result.get("issues") or []
     if not issues:
-        return "No findings from the available static checks."
-    rows = ["| Severity | Code | Line | Finding |", "|---|---|---:|---|"]
+        return "### Findings\n\nNo findings from the available static checks."
+    counts = {level: sum(str(item.get("severity", "info")).lower() == level for item in issues)
+              for level in ("error", "warning", "info")}
+    rows = [
+        f"### Findings · {counts['error']} errors · {counts['warning']} warnings · {counts['info']} informational",
+        "", "| Severity | Code | Line | Finding |", "|---|---|---:|---|",
+    ]
     for item in issues[:200]:
-        message = str(item.get("message", "")).replace("|", "\\|").replace("\n", " ")
-        rows.append(f"| {item.get('severity','info')} | `{item.get('code','')}` | {item.get('line',0)} | {message} |")
+        severity = escape(str(item.get("severity", "info")), quote=False)
+        code = escape(str(item.get("code", "")), quote=False).replace("|", "\\|")
+        message = escape(str(item.get("message", "")).replace("\n", " "), quote=False).replace("|", "\\|")
+        rows.append(f"| **{severity}** | `{code}` | {item.get('line',0)} | {message} |")
     return "\n".join(rows)
 
 
-def quality_markdown(quality: dict) -> str:
+def quality_markdown(quality: dict, *, elapsed_ms: float | None = None,
+                     finding_count: int | None = None) -> str:
+    labels = {
+        "correctness": "Correctness", "security": "Security",
+        "maintainability": "Maintainability", "readability": "Readability and style",
+        "complexity": "Complexity",
+    }
+    weights = quality.get("weights") or {}
+    categories = quality.get("category_scores") or {}
+    statuses = quality.get("category_status") or {}
+
+    def category_row(name: str) -> str:
+        value = categories.get(name)
+        status = statuses.get(name, "unavailable")
+        weight = weights.get(name)
+        if value is None or status != "available":
+            return f"- **{labels[name]}:** unavailable ({escape(str(status), quote=False)})"
+        safe_value = max(0, min(100, int(round(value))))
+        filled = round(safe_value / 5)
+        bar = "█" * filled + "░" * (20 - filled)
+        weight_text = f" · {weight}% weight" if weight is not None else ""
+        return f"- **{labels[name]} — {safe_value}/100**{weight_text}  \n  `{bar}`"
+
     score = quality.get("overall_score")
     if score is None:
-        return f"**Score unavailable** ({quality.get('status','unknown')}). " + " ".join(quality.get("explanations", [])[:1])
-    return f"### {score}/100 · Grade {quality.get('grade')}\n\n" + "\n".join(
-        f"- **{name.title()}:** {value if value is not None else 'unavailable'} ({quality.get('category_status',{}).get(name,'unknown')})"
-        for name, value in quality.get("category_scores", {}).items()
-    )
+        lines = [f"### Code Quality Score · unavailable ({escape(str(quality.get('status', 'unknown')), quote=False)})"]
+        lines.extend(category_row(key) for key in labels)
+        explanations = quality.get("explanations") or []
+        if explanations:
+            lines.extend(["", escape(str(explanations[0]), quote=False)])
+    else:
+        score_value = max(0, min(100, int(round(score))))
+        filled = round(score_value / 5)
+        lines = [
+            f"### Code Quality · {score_value}/100 · Grade {escape(str(quality.get('grade', '—')), quote=False)}",
+            f"`{'█' * filled}{'░' * (20 - filled)}`",
+            "", *(category_row(key) for key in labels),
+        ]
+    severity = quality.get("severity_counts") or {}
+    lines.extend(["", f"**Severity:** {severity.get('error', 0)} errors · {severity.get('warning', 0)} warnings · {severity.get('info', 0)} informational"])
+    if finding_count is not None:
+        lines.append(f"**Reported findings:** {finding_count}")
+    if elapsed_ms is not None:
+        lines.append(f"**Analysis time:** {elapsed_ms:.1f} ms")
+    lines.extend([
+        "", "_Weights: correctness 30% · security 25% · maintainability 20% · readability 15% · complexity 10%. "
+        "A static score does not prove correctness or security._",
+    ])
+    return "\n".join(lines)
 
 
 def json_summary(result: dict) -> str:

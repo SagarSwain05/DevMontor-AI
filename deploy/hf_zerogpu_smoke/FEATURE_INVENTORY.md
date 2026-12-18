@@ -25,6 +25,14 @@ not a generic chatbot. Reflex remains the source application and is not changed.
 | Settings | Ollama model/health, GitHub token, privacy/history controls | Hosted model/status, appearance and privacy disclosure | No Ollama-on-Mac dependency, no API key entry for inference |
 | About/docs | `pages/about.py`, technology and privacy copy | About/help section with model, privacy and hosting limits | Must disclose server-side processing and ephemeral storage |
 
+## Current release verification notes
+
+- Public Run Code remains intentionally disabled; no user code is executed on the Space server. Browser-side Pyodide execution has not been implemented or browser-verified.
+- The latest source repair moves theme/CSS configuration to the Gradio 6 `launch()` API and presents analysis findings and the weighted quality score as readable Markdown, with raw diagnostics in collapsed accordions.
+- Optimization apply starts disabled and is enabled only after a complete validated candidate is returned. Generation failures and stale-source checks preserve the current editor content.
+- Model errors now distinguish quota, rate limiting, timeout, and GPU task failure. Longer ZeroGPU durations are declared per existing generation budget; quota availability and live generation success remain unverified.
+- Local Gradio 6.33.1 UI construction and package unit tests passed. Remote static analysis/quality API checks passed for one identical sample on both Spaces. Interactive browser tests and GPU-backed feature tests remain pending.
+
 ## Security constraints retained
 
 - No shell execution or arbitrary code execution in public mode.

@@ -13,8 +13,11 @@ _TEST_MODE = os.getenv("DEVMENTOR_TEST_MODE", "false").lower() == "true"
 if _TEST_MODE:
     class _SpaceStub:
         @staticmethod
-        def GPU(function):
-            return function
+        def GPU(function=None, **options):
+            def decorate(target):
+                target._spaces_gpu_duration = options.get("duration", 60)
+                return target
+            return decorate(function) if function is not None else decorate
     spaces = _SpaceStub()
     torch = None
     AutoModelForCausalLM = AutoTokenizer = None
@@ -28,6 +31,10 @@ from src.prompts import PROMPT_NAME, PROMPT_VERSION, build_rag_prompt
 QWEN_MODEL_ID = "Qwen/Qwen3-4B-Thinking-2507"
 QWEN_REVISION = "768f209d9ea81521153ed38c47d515654e938aea"
 CONTEXT_LIMIT = 8192
+RAG_GPU_DURATION_SECONDS = 90
+CHAT_GPU_DURATION_SECONDS = 120
+RECOMMENDATIONS_GPU_DURATION_SECONDS = 120
+OPTIMIZATION_GPU_DURATION_SECONDS = 180
 MODEL_LOAD_STARTED = time.perf_counter()
 if _TEST_MODE:
     tokenizer = model = None
@@ -119,7 +126,7 @@ def _generate(messages: list[dict[str, str]], *, max_new_tokens: int,
     }
 
 
-@spaces.GPU
+@spaces.GPU(duration=RAG_GPU_DURATION_SECONDS)
 def generate_rag_answer(query: str, context: str, output_tokens: int = 512) -> dict:
     prompt = build_rag_prompt(context, query)
     result = _generate([{"role": "user", "content": prompt}], max_new_tokens=output_tokens)
@@ -127,7 +134,7 @@ def generate_rag_answer(query: str, context: str, output_tokens: int = 512) -> d
     return result
 
 
-@spaces.GPU
+@spaces.GPU(duration=CHAT_GPU_DURATION_SECONDS)
 def generate_chat_answer(history: list[dict], question: str, code: str,
                          language: str, beginner: bool = False) -> dict:
     if len(question) > 12_000 or len(code) > 100_000:
@@ -149,7 +156,7 @@ def generate_chat_answer(history: list[dict], question: str, code: str,
     return _generate(messages, max_new_tokens=1500, temperature=0.7)
 
 
-@spaces.GPU
+@spaces.GPU(duration=RECOMMENDATIONS_GPU_DURATION_SECONDS)
 def generate_recommendations(code: str, language: str, report_json: str,
                              ast_json: str) -> dict:
     from codementor.services.gemini_service import _ANALYZE_SYSTEM, _extract_json
@@ -199,7 +206,7 @@ Return ONLY one JSON object matching the exact schema in the system instruction.
     return result
 
 
-@spaces.GPU
+@spaces.GPU(duration=OPTIMIZATION_GPU_DURATION_SECONDS)
 def generate_optimized_source(code: str, language: str, filename: str,
                               report_json: str) -> dict:
     from codementor.services.gemini_service import (

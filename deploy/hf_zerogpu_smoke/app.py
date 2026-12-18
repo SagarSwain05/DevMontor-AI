@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import hashlib
 import hmac
+from html import escape
 import logging
 import os
 import secrets
@@ -33,7 +34,8 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from cloud_backend import (  # noqa: E402
     control_flow, delete_history_item, get_history, import_public_github_repo,
-    issues_markdown, json_summary, open_history_item, quality_markdown,
+    issues_markdown, json_summary, model_error_message, model_error_metrics,
+    open_history_item, quality_markdown,
     run_static_analysis, update_history_summary,
 )
 from cloud_rag import (  # noqa: E402
@@ -152,7 +154,7 @@ def analyze_action(source: str, language: str, filename: str, token: str):
     return (
         status,
         issues_markdown(result),
-        quality_markdown(score),
+        quality_markdown(score, elapsed_ms=result["elapsed_ms"], finding_count=issue_count),
         json_summary(result),
         {"report": report, "audit_id": result["audit_id"]},
     )
@@ -172,7 +174,8 @@ def recommendations_action(source: str, language: str, report: dict, token: str)
             )
     except Exception as exc:
         logger.exception("Qwen recommendations failed")
-        raise gr.Error(f"Recommendations unavailable: {type(exc).__name__}: {exc}") from exc
+        category, message = model_error_message("AI recommendations", exc)
+        return message, model_error_metrics(exc, category)
     result["client_elapsed_seconds"] = round(time.perf_counter() - start, 3)
     audit_id = report.get("audit_id")
     if audit_id:
@@ -196,7 +199,18 @@ def optimize_action(source: str, language: str, filename: str, report: dict, tok
             )
     except Exception as exc:
         logger.exception("Qwen optimization failed")
-        raise gr.Error(f"Optimization unavailable: {type(exc).__name__}: {exc}") from exc
+        category, message = model_error_message("Optimization", exc)
+        return (
+            message + " Your source code is unchanged.", "", {},
+            model_error_metrics(exc, category), gr.update(interactive=False),
+            gr.update(value=False),
+        )
+    if not result.get("validated") or not result.get("optimized_code"):
+        return (
+            "**Optimization unavailable:** the model result did not pass complete-source validation. Your source code is unchanged.",
+            "", {}, {"status": "invalid_candidate"}, gr.update(interactive=False),
+            gr.update(value=False),
+        )
     next_state = {
         "original": source,
         "candidate": result["optimized_code"],
@@ -226,6 +240,8 @@ def optimize_action(source: str, language: str, filename: str, report: dict, tok
         next_state["candidate"],
         next_state,
         result,
+        gr.update(interactive=True),
+        gr.update(value=False),
     )
 
 
@@ -241,7 +257,10 @@ def apply_action(current: str, candidate: str, filename: str, language: str,
         original_language=state.get("language"),
     )
     if not ok:
-        raise gr.Error(reason)
+        return (
+            current, f"**Optimization was not applied:** {escape(reason, quote=False)}",
+            state, gr.update(interactive=False), gr.update(value=False),
+        )
     next_state = {**state, "applied": True}
     if state.get("audit_id"):
         update_history_summary(state["audit_id"], owner_id, optimization={
@@ -251,7 +270,10 @@ def apply_action(current: str, candidate: str, filename: str, language: str,
             "validated": True,
             "applied": True,
         })
-    return updated, "Optimization applied after explicit confirmation. Use Revert to restore the original source.", next_state
+    return (
+        updated, "Optimization applied after explicit confirmation. Use Revert to restore the original source.",
+        next_state, gr.update(interactive=False), gr.update(value=False),
+    )
 
 
 def revert_action(state: dict, token: str):
@@ -267,7 +289,10 @@ def revert_action(state: dict, token: str):
             "validated": True,
             "applied": False,
         })
-    return state["original"], "Original source restored.", next_state
+    return (
+        state["original"], "Original source restored.", next_state,
+        gr.update(interactive=bool(next_state.get("candidate"))), gr.update(value=False),
+    )
 
 
 def cfg_action(source: str, language: str, token: str):
@@ -396,7 +421,13 @@ def ask_rag_action(question: str, filter_type: str, token: str):
             generated = generate_rag_answer(question.strip(), context, 512)
     except Exception as exc:
         logger.exception("Grounded Qwen generation failed")
-        raise gr.Error(f"Answer generation failed without returning partial reasoning: {type(exc).__name__}") from exc
+        category, message = model_error_message("Grounded answer generation", exc)
+        return (
+            message, [], retrieved,
+            "Generation failed; retrieved evidence is shown for inspection. This is not an evidence-based refusal.",
+            {"status": "generation_unavailable", "failure_category": category,
+             "model_request_attempted": True, "evidence_score": evidence_score},
+        )
     citations = validated_citations(generated["text"], used)
     if not citations:
         result = REFUSAL
@@ -526,7 +557,13 @@ def github_select_file(label: str, files: list[dict], token: str):
     row = next((item for item in (files or []) if f"{item['path']} · {item['issue_count']} findings" == label), None)
     if row is None:
         raise gr.Error("That file is not part of this imported public repository.")
-    return row["code"], row["filename"], row["language"], issues_markdown({"issues": _report_findings(row["analysis"])}), row["analysis"].get("quality") or {}
+    findings = _report_findings(row["analysis"])
+    return (
+        row["code"], row["filename"], row["language"],
+        issues_markdown({"issues": findings}),
+        quality_markdown(row["analysis"].get("quality") or {}, finding_count=len(findings)),
+        row["analysis"],
+    )
 
 
 def _chat_action(question: str, history: list[dict], code: str, language: str,
@@ -539,7 +576,8 @@ def _chat_action(question: str, history: list[dict], code: str, language: str,
             result = generate_chat_answer(history or [], question.strip(), code or "", language, beginner)
     except Exception as exc:
         logger.exception("Qwen assistant request failed")
-        raise gr.Error(f"Assistant request failed without returning partial reasoning: {type(exc).__name__}") from exc
+        category, message = model_error_message("AI Mentor", exc)
+        return list(history or []), question, message, model_error_metrics(exc, category)
     messages = list(history or [])
     messages.extend([
         {"role": "user", "content": question.strip()},
@@ -621,7 +659,7 @@ html, body, gradio-app, .gradio-container { background:#0b1020!important; color:
 """
 
 
-with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor", theme=APP_THEME, css=CUSTOM_CSS) as demo:
+with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor") as demo:
     workspace_identity = gr.BrowserState(
         default_value="",
         storage_key="devmentor_workspace_identity_v1",
@@ -674,23 +712,27 @@ with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor", theme=APP
                         with gr.Tab("Errors & Style"):
                             quality_output = gr.Markdown("Run Analyze to calculate the deterministic quality score.")
                             findings_output = gr.Markdown("No analysis has been run yet.")
-                            analysis_json = gr.JSON(label="Analysis detail")
+                            with gr.Accordion("Advanced analysis details (JSON)", open=False):
+                                analysis_json = gr.JSON(label="Analysis detail")
                         with gr.Tab("AI recommendations"):
                             recommendations_output = gr.Markdown("Recommendations are generated only when requested and require ZeroGPU.")
-                            recommendation_metrics = gr.JSON(label="Model timing and token usage")
+                            with gr.Accordion("Model timing and token usage", open=False):
+                                recommendation_metrics = gr.JSON(label="Recommendation diagnostics")
                         with gr.Tab("Optimization preview"):
                             optimization_summary = gr.Markdown("No optimization preview yet.")
                             optimized_editor = gr.Code(label="Candidate source (preview only)", language="python", lines=16)
                             apply_confirm = gr.Checkbox(label="I reviewed this complete source and confirm Apply")
                             with gr.Row():
-                                apply_button = gr.Button("Apply optimization", variant="primary")
+                                apply_button = gr.Button("Apply optimization", variant="primary", interactive=False)
                                 revert_button = gr.Button("Revert to original")
                             optimization_status = gr.Markdown("The editor is never overwritten without explicit confirmation.")
-                            optimization_metrics = gr.JSON(label="Optimization timing and validation")
+                            with gr.Accordion("Optimization timing and validation", open=False):
+                                optimization_metrics = gr.JSON(label="Optimization diagnostics")
                         with gr.Tab("Control flow"):
                             cfg_status = gr.Markdown("Python AST graph is generated after clicking Control flow.")
                             cfg_image = gr.Image(label="AST-derived control-flow graph", type="pil")
-                            cfg_json = gr.JSON(label="AST control-flow summary")
+                            with gr.Accordion("AST control-flow summary", open=False):
+                                cfg_json = gr.JSON(label="Control-flow diagnostics")
                     gr.Markdown("**Run Code is disabled in public mode.** Use a trusted local installation to execute arbitrary code.", elem_classes=["dm-note"])
 
                 with gr.Column(scale=3, min_width=300, elem_classes=["workspace-card", "workspace-pane", "assistant-pane"]):
@@ -814,18 +856,18 @@ with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor", theme=APP
     optimization_button.click(
         optimize_action,
         inputs=[code_editor, language_select, filename_input, latest_analysis, workspace_identity],
-        outputs=[optimization_summary, optimized_editor, optimization_state, optimization_metrics],
+        outputs=[optimization_summary, optimized_editor, optimization_state, optimization_metrics, apply_button, apply_confirm],
         concurrency_id="qwen-zero-gpu", concurrency_limit=1,
     )
     apply_button.click(
         apply_action,
         inputs=[code_editor, optimized_editor, filename_input, language_select, optimization_state, apply_confirm, workspace_identity],
-        outputs=[code_editor, optimization_status, optimization_state],
+        outputs=[code_editor, optimization_status, optimization_state, apply_button, apply_confirm],
     )
     revert_button.click(
         revert_action,
         inputs=[optimization_state, workspace_identity],
-        outputs=[code_editor, optimization_status, optimization_state],
+        outputs=[code_editor, optimization_status, optimization_state, apply_button, apply_confirm],
     )
     cfg_button.click(
         cfg_action,
@@ -840,7 +882,7 @@ with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor", theme=APP
     repo_files.change(
         github_select_file,
         inputs=[repo_files, imported_files, workspace_identity],
-        outputs=[code_editor, filename_input, language_select, findings_output, latest_analysis],
+        outputs=[code_editor, filename_input, language_select, findings_output, quality_output, latest_analysis],
     )
     chat_send_button.click(
         _chat_action,
@@ -888,4 +930,4 @@ with gr.Blocks(title="DevMentor-AI — Your AI-powered coding mentor", theme=APP
 
 
 demo.queue(max_size=24, default_concurrency_limit=1)
-demo.launch(max_file_size="10mb")
+demo.launch(max_file_size="10mb", theme=APP_THEME, css=CUSTOM_CSS)

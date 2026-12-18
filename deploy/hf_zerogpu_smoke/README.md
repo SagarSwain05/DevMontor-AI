@@ -72,6 +72,26 @@ If a Space build reports a dependency conflict between Transformers and SafeTens
 
 ## Validation status
 
+### Current deployment repair
+
+The latest stabilization fixes Gradio 6 theme/CSS initialization (Gradio 6 expects
+these launch options on `launch()`, not `Blocks()`), replaces raw JSON as the
+primary analysis display with severity summaries and a weighted quality dashboard,
+and keeps JSON diagnostics collapsed. Apply Optimization starts disabled and is
+enabled only after a complete candidate passes validation; failed generation and
+stale-source checks leave the editor unchanged. Model failures now distinguish
+quota exhaustion, rate limits, timeouts, and GPU task failures in the UI, without
+automatic retries or exposing provider exception text. ZeroGPU action durations
+are bounded per generation type to accommodate the existing output budgets. These
+are source and handler fixes; they do not establish that free GPU quota is
+currently available or that generation succeeds on the live Space.
+
+Automated package tests and a local Gradio 6.33.1 Blocks construction check pass.
+Live, non-generation handler checks have verified analysis/quality parity for one
+fixed sample in both Spaces. Interactive browser tests of the latest package and
+GPU-backed recommendations, optimization, chat, and generated RAG answers remain
+pending; no inference result is claimed by these checks.
+
 The first full-app Space build found a real dependency mismatch: Transformers 5.17.0 requires `safetensors>=0.8.0`, while the first package pinned 0.7.0. The pin is corrected to 0.8.0, and the full Space dependency set passed a Python 3.12 `pip --dry-run` resolution. The next runtime startup exposed a Gradio 6 incompatibility because `Chatbot(type=...)` is no longer accepted; removing that argument fixed startup. A live Gradio client check then found and fixed a metadata-filter mismatch between the `markdown` UI option and `.md` chunk metadata. The deployed primary Space now starts as `RUNNING` on `zero-a10g`.
 
 On 2026-12-18, remote Gradio client checks passed for static analysis, quality score output, control-flow generation, audit retrieval/opening and cross-workspace history isolation. A temporary TXT upload was indexed and removed, and the unmatched-filter refusal returned `model_called: false`. A public `psf/requests` GitHub import returned 30 source files and reported 28 with findings; the returned file populated the editor. Markdown-only retrieval returned two `.md` chunks, while an unrelated query was refused without generation. These are deployed handler/API checks, not a claim of interactive-browser coverage. Interactive browser testing, AI recommendations, optimization, chat, cited generated RAG answers and the hosted 15-case generation evaluation remain pending because the Hugging Face quota endpoint returned HTTP 403 and available free GPU minutes could not be verified.
