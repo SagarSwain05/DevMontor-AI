@@ -32,6 +32,7 @@ certifi==2026.11.20    # CA bundle for verified GitHub HTTPS on macOS Python
 # ── DevMentor AI local hybrid RAG (versions verified in .venv) ────────────────
 langchain==1.7.0
 langchain-core==1.9.5
+langchain-openai==1.8.10
 langchain-community==0.4.2
 langchain-ollama==1.2.0
 langchain-chroma==1.2.0

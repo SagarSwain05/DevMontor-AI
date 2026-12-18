@@ -20,6 +20,8 @@ env/
 .env.*
 !.env.example
 !.env.production.example
+# Local one-time Reflex Cloud deployment env; contains the persistent session key.
+.env.reflex-cloud
 
 # Reflex build artifacts
 .web/

@@ -95,7 +95,13 @@ def load_documents(paths: Iterable[str | Path], *, owner_id: str = SHARED_OWNER)
         docs.append(Document(page_content=body,metadata={'source':source,'filename':p.name,'language':lang,'document_type':p.suffix.lower().lstrip('.'),'owner_id':owner_id}))
     return docs
 
-def ingest_documents(paths: Iterable[str | Path], *, reset: bool=False, owner_id: str = SHARED_OWNER) -> int:
+def ingest_documents(paths: Iterable[str | Path], *, reset: bool=False, owner_id: str = SHARED_OWNER,
+                     external_consent: bool = False) -> int:
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        from .cloud_pipeline import ingest_documents as ingest_cloud_documents
+        return ingest_cloud_documents(paths, reset=reset, owner_id=owner_id,
+                                      external_consent=external_consent)
     if reset and owner_id == SHARED_OWNER:
         raise ValueError("The bundled shared knowledge base cannot be reset through ingestion")
     _, _, _, Splitter, _, _ = _deps(); store=_store()
@@ -148,7 +154,13 @@ def _mark_bundled_samples_shared(store) -> None:
                 store._collection.update(ids=promote_ids, metadatas=promote_meta)
         _SHARED_MIGRATED.add(collection_key)
 
-def retrieve(query: str, *, owner_id: str = SHARED_OWNER, k:int=4, filters:dict|None=None):
+def retrieve(query: str, *, owner_id: str = SHARED_OWNER, k:int=4, filters:dict|None=None,
+             external_consent: bool = False):
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        from .cloud_pipeline import retrieve as retrieve_cloud_documents
+        return retrieve_cloud_documents(query, owner_id=owner_id, k=k, filters=filters,
+                                        external_consent=external_consent)
     _, _, _, _, Document, BM25Retriever=_deps(); store=_store()
     _mark_bundled_samples_shared(store)
     where=_workspace_filter(owner_id, filters)
@@ -226,7 +238,15 @@ def _grounded_extract(query: str, docs: list) -> tuple[str, list[str]]:
     answer=' '.join(x[3] for x in chosen)
     return answer + ''.join(f' [SOURCE: {source}]' for source in refs),refs
 
-def answer(query:str, *, owner_id: str = SHARED_OWNER, session_id:str|None=None, user_id:str|None=None, filters:dict|None=None, k:int=4, public_evaluation:bool=False):
+def answer(query:str, *, owner_id: str = SHARED_OWNER, session_id:str|None=None, user_id:str|None=None,
+           filters:dict|None=None, k:int=4, public_evaluation:bool=False,
+           external_consent: bool = False):
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        from .cloud_pipeline import answer as answer_cloud
+        return answer_cloud(query, owner_id=owner_id, session_id=session_id, user_id=user_id,
+                            filters=filters, k=k, public_evaluation=public_evaluation,
+                            external_consent=external_consent)
     if public_evaluation:
         if owner_id != SHARED_OWNER:
             raise ValueError("Academic Langfuse runs may only use the shared public sample corpus")
@@ -299,6 +319,10 @@ def clear_owner_documents(owner_id: str) -> int:
     """Remove one workspace's vectors and uploaded files; shared docs are untouched."""
     if len(owner_id) != 32 or any(c not in "0123456789abcdef" for c in owner_id):
         raise ValueError("Invalid workspace owner scope")
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        from .cloud_pipeline import clear_owner_documents as clear_cloud_documents
+        return clear_cloud_documents(owner_id)
     store=_store()
     existing=store.get(where={"owner_id":owner_id},include=[])
     ids=existing.get("ids") or []

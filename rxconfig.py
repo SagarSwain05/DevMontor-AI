@@ -46,16 +46,19 @@ if not _db_url or "user:password@host" in _db_url or _db_url == "sqlite:///codem
     _db_url = "sqlite:///codementor.db"
 
 _public_mode = os.environ.get("DEVMENTOR_PUBLIC_DEPLOYMENT", "false").strip().lower() in {"1", "true", "yes"}
+_reflex_cloud = os.environ.get("REFLEX_IS_REFLEX_CLOUD", "false").strip().lower() in {"1", "true", "yes"}
+_reflex_cloud_deployment = os.environ.get("DEVMENTOR_CLOUD_MODE", "false").strip().lower() in {"1", "true", "yes"}
 _deploy_url = os.environ.get("REFLEX_DEPLOY_URL", "").strip()
-_api_url = os.environ.get("REFLEX_API_URL", "http://127.0.0.1:8000").strip()
+_api_url = os.environ.get("REFLEX_API_URL", "").strip()
 _allowed_origins = [origin.strip() for origin in os.environ.get("REFLEX_CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 if _public_mode:
     if len(os.environ.get("REFLEX_SECRET_KEY", "").encode()) < 32:
         raise RuntimeError("Public deployment requires a persistent REFLEX_SECRET_KEY of at least 32 bytes.")
-    if not _deploy_url.startswith("https://") or not _api_url.startswith("https://"):
-        raise RuntimeError("Public deployment requires HTTPS REFLEX_DEPLOY_URL and REFLEX_API_URL.")
-    if not _allowed_origins or any(not origin.startswith("https://") for origin in _allowed_origins):
-        raise RuntimeError("Set REFLEX_CORS_ALLOWED_ORIGINS to the HTTPS frontend origin(s).")
+    if not (_reflex_cloud and _reflex_cloud_deployment):
+        if not _deploy_url.startswith("https://") or not _api_url.startswith("https://"):
+            raise RuntimeError("Public deployment requires HTTPS REFLEX_DEPLOY_URL and REFLEX_API_URL.")
+        if not _allowed_origins or any(not origin.startswith("https://") for origin in _allowed_origins):
+            raise RuntimeError("Set REFLEX_CORS_ALLOWED_ORIGINS to the HTTPS frontend origin(s).")
 
 config = rx.Config(
     app_name="codementor",
@@ -74,11 +77,15 @@ config = rx.Config(
     ],
     disable_plugins=[SitemapPlugin],
     # Use the local backend for local runs; deployments can set this explicitly.
-    api_url=os.environ.get("REFLEX_API_URL", "http://127.0.0.1:8000"),
+    # Reflex Cloud's proxy supplies the public API host and Reflex rewrites
+    # the default localhost endpoint to the page host. Keep explicit URLs for
+    # self-hosted/public deployments; avoid baking a developer's loopback IP.
+    api_url=_api_url or "http://localhost:8000",
     deploy_url=_deploy_url or None,
-    cors_allowed_origins=_allowed_origins or ([ _deploy_url ] if _deploy_url else []),
+    cors_allowed_origins=_allowed_origins or (["*"] if _reflex_cloud else ([ _deploy_url ] if _deploy_url else [])),
+    is_reflex_cloud=_reflex_cloud,
     trusted_proxy_hops=int(os.environ.get("REFLEX_TRUSTED_PROXY_HOPS", "0")),
     frontend_port=int(os.environ.get("REFLEX_FRONTEND_PORT", "3000")),
-    backend_port=int(os.environ.get("REFLEX_BACKEND_PORT", "3000" if _public_mode else "8000")),
+    backend_port=int(os.environ.get("REFLEX_BACKEND_PORT", "8000" if _reflex_cloud else ("3000" if _public_mode else "8000"))),
     backend_host=os.environ.get("REFLEX_BACKEND_HOST", "0.0.0.0" if _public_mode else "127.0.0.1"),
 )

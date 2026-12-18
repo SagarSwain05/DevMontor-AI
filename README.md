@@ -17,6 +17,8 @@ DevMentor-AI brings code analysis, repository context, and a grounded developer 
 
 The cloud app processes prompts and uploads on the hosted server, uses ephemeral free-Space storage, and may queue or refuse inference when ZeroGPU quota is unavailable. Public mode disables arbitrary code execution and server-directory scanning. See [hosted edition notes](docs/huggingface_zerogpu.md).
 
+- **Native Reflex Cloud (separate `deploy/reflex-cloud` branch):** deployment is prepared for a verified Free `c1m1` project. Hosted AI requires owner-configured Groq and Gemini Secrets; no public Reflex URL or hosted accuracy result is claimed until deployment and browser evaluation are verified. See the [Reflex Cloud Free deployment notes](docs/reflex_cloud_free.md).
+
 ## Overview
 
 The RAG assistant runs locally through Ollama: Qwen3 4B answers from retrieved evidence, and Nomic Embed Text creates embeddings. For each query, BM25 keyword search and Chroma vector search are fused with Reciprocal Rank Fusion (RRF). Answers cite retrieved sources; unsupported questions receive a refusal.

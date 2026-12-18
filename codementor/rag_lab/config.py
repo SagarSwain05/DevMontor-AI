@@ -16,7 +16,12 @@ class Settings:
     num_ctx: int = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
     chroma_path: str = os.getenv("RAG_CHROMA_PATH", "data/chroma")
     collection: str = os.getenv("RAG_COLLECTION", "devmentor_knowledge")
-    upload_path: str = os.getenv("RAG_UPLOAD_PATH", str(os.path.join(os.path.dirname(__file__), "uploads")))
+    upload_path: str = os.getenv(
+        "RAG_UPLOAD_PATH",
+        "/tmp/devmentor-cloud/uploads"
+        if os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() in {"1", "true", "yes"}
+        else str(os.path.join(os.path.dirname(__file__), "uploads")),
+    )
     langfuse_enabled: bool = os.getenv("LANGFUSE_ENABLED", "false").lower() == "true"
 
 settings = Settings()

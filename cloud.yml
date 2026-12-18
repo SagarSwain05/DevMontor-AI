@@ -1,0 +1,8 @@
+name: devmentor-ai
+project: 2348ea38-5805-419b-bf25-a98f66aebd06
+description: 'DevMentor-AI original Reflex application — Free c1m1 deployment'
+regions:
+  sin: 1
+vmtype: c1m1
+include_db: false
+envfile: .env.reflex-cloud

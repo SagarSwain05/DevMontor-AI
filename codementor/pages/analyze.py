@@ -8,6 +8,7 @@ from codementor.components.code_editor import code_editor_area
 from codementor.components.ai_chat import ai_chat_panel
 from codementor.components.bottom_panel import bottom_panel
 from codementor.components.github_import_modal import github_import_modal
+from codementor.components.cloud_privacy import cloud_privacy_notice
 from codementor.components.theme import COLORS
 
 
@@ -15,6 +16,7 @@ def analyze() -> rx.Component:
     return rx.box(
         navbar(),
         notification_toast(),
+        cloud_privacy_notice(),
         github_import_modal(),
 
         # Main workspace (below fixed navbar)

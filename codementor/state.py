@@ -119,12 +119,22 @@ class State(rx.State):
     rag_chat_enabled: bool = False
     rag_status: str = ""
     rag_session_id: str = ""
+    cloud_external_ai_consent: bool = False
     save_audit_history: bool = True
     workspace_notice: str = "Private anonymous browser workspace active."
 
     def toggle_rag_chat(self):
         self.rag_chat_enabled = not self.rag_chat_enabled
         self.rag_status = "Hybrid RAG active; upload .txt, .md, or .py files in the explorer." if self.rag_chat_enabled else ""
+
+    def toggle_cloud_external_ai_consent(self):
+        self.cloud_external_ai_consent = not self.cloud_external_ai_consent
+        self._notify(
+            "External AI enabled. Re-upload files added before consent to index them."
+            if self.cloud_external_ai_consent else
+            "External AI processing disabled for this browser workspace.",
+            "info",
+        )
 
     # ─── UI ──────────────────────────────────────────────────────────────────
     active_bottom_tab: str = "terminal"
@@ -282,6 +292,10 @@ class State(rx.State):
         return self.ollama_status_label
 
     def save_ollama_model(self):
+        from codementor.deployment import reflex_cloud_mode
+        if reflex_cloud_mode():
+            self._notify("The hosted Reflex Cloud model is configured by the app owner; this setting only applies to local Ollama.", "info")
+            return
         model = self.ollama_model_input.strip()
         if model:
             os.environ["OLLAMA_MODEL"] = model
@@ -301,6 +315,12 @@ class State(rx.State):
         if status["backend"] == "ollama":
             self.ollama_status_label = f"Running — {status['model']}"
             self.ollama_status_color = "green"
+        elif status["backend"] == "groq":
+            self.ollama_status_label = f"Hosted — {status['model']}"
+            self.ollama_status_color = "green"
+        elif status.get("status") == "secrets_required":
+            self.ollama_status_label = "Hosted AI secrets not configured"
+            self.ollama_status_color = "yellow"
         elif status["backend"] == "openai":
             self.ollama_status_label = "Offline (OpenAI fallback active)"
             self.ollama_status_color = "yellow"
@@ -621,9 +641,16 @@ class State(rx.State):
                         finally:
                             if temp_path and temp_path.exists():
                                 temp_path.unlink(missing_ok=True)
-                        from codementor.rag_lab.pipeline import ingest_documents
-                        chunks = ingest_documents([saved_path], owner_id=owner_id)
-                        self.rag_status = f"Indexed {safe_name}: {chunks} private chunks."
+                        from codementor.deployment import external_ai_allowed
+                        if not external_ai_allowed(self.cloud_external_ai_consent):
+                            self.rag_status = (
+                                f"Uploaded {safe_name} to this temporary workspace. Enable external AI consent to index it."
+                            )
+                        else:
+                            from codementor.rag_lab.pipeline import ingest_documents
+                            chunks = ingest_documents([saved_path], owner_id=owner_id,
+                                                      external_consent=self.cloud_external_ai_consent)
+                            self.rag_status = f"Indexed {safe_name}: {chunks} private chunks."
                     except Exception as ingest_error:
                         logger.warning("Private RAG ingestion failed (%s)", type(ingest_error).__name__)
                         self.rag_status = f"Upload succeeded; RAG indexing failed ({type(ingest_error).__name__})."
@@ -829,6 +856,10 @@ class State(rx.State):
         async with self:
             if self.is_ai_recommending:
                 return
+            from codementor.deployment import external_ai_allowed
+            if not external_ai_allowed(self.cloud_external_ai_consent):
+                self._notify("Enable external AI consent in the workspace notice before requesting hosted recommendations.", "info")
+                return
             if not self.analysis_source or self.quality_score_status in {"not_analyzed", "analyzing"}:
                 self._notify("Run Analyze before requesting AI recommendations.", "info")
                 return
@@ -923,8 +954,11 @@ class State(rx.State):
 
     async def generate_optimization(self):
         from codementor.workspace_identity import current_workspace_owner
-        from codementor.deployment import allow_action, inference_slot
+        from codementor.deployment import allow_action, inference_slot, external_ai_allowed
         owner_id = current_workspace_owner()
+        if not external_ai_allowed(self.cloud_external_ai_consent):
+            self._notify("Enable external AI consent in the workspace notice before requesting hosted optimization.", "info")
+            return
         if self.is_generating_optimization:
             return
         if not self.code.strip():
@@ -1111,10 +1145,13 @@ class State(rx.State):
 
     async def send_chat_message(self):
         from codementor.workspace_identity import current_workspace_owner
-        from codementor.deployment import allow_action, inference_slot
+        from codementor.deployment import allow_action, inference_slot, external_ai_allowed
         owner_id = current_workspace_owner()
         msg = self.chat_input.strip()
         if not msg or self.is_asking_ai:
+            return
+        if not external_ai_allowed(self.cloud_external_ai_consent):
+            self._notify("Enable external AI consent in the workspace notice before sending code or questions to hosted AI.", "info")
             return
         if not allow_action(owner_id, "chat", limit=20):
             self.chat_input = ""
@@ -1138,7 +1175,8 @@ class State(rx.State):
                     self.rag_session_id = str(uuid.uuid4())
                 def answer_with_slot():
                     with inference_slot():
-                        return rag_answer(msg, owner_id=owner_id, session_id=self.rag_session_id)
+                        return rag_answer(msg, owner_id=owner_id, session_id=self.rag_session_id,
+                                          external_consent=self.cloud_external_ai_consent)
                 result = await asyncio.to_thread(answer_with_slot)
                 response = result["answer"]
                 refs = result.get("citations", [])
@@ -1155,8 +1193,18 @@ class State(rx.State):
                     response += "\n\nSources:\n" + "\n".join(f"- {Path(p).name}" for p in refs)
             except Exception as rag_error:
                 logger.exception("RAG request failed")
-                response = "The knowledge assistant could not complete this request. Check that Ollama is running and that documents are indexed, then try again."
-                self.rag_status = "RAG request failed; check Ollama and the local index."
+                from codementor.deployment import reflex_cloud_mode
+                if reflex_cloud_mode():
+                    from codementor.rag_lab.cloud_pipeline import CloudRAGError
+                    if isinstance(rag_error, CloudRAGError):
+                        response = str(rag_error)
+                        self.rag_status = "Hosted RAG request could not complete."
+                    else:
+                        response = "The hosted knowledge assistant could not complete this request. Retry later or check the app status."
+                        self.rag_status = "Hosted RAG request failed."
+                else:
+                    response = "The knowledge assistant could not complete this request. Check that Ollama is running and that documents are indexed, then try again."
+                    self.rag_status = "RAG request failed; check Ollama and the local index."
                 self._notify(f"RAG request failed ({type(rag_error).__name__}).", "error")
             self.chat_messages = self.chat_messages + [{
                 "role": "assistant", "content": response, "ts": str(int(time.time())),
@@ -1447,6 +1495,11 @@ class State(rx.State):
     # ─── Settings ────────────────────────────────────────────────────────────
 
     def save_api_key(self):
+        from codementor.deployment import reflex_cloud_mode
+        if reflex_cloud_mode():
+            self.gemini_api_key_input = ""
+            self._notify("Provider keys can only be configured by the app owner in Reflex Cloud Secrets.", "error")
+            return
         key = self.gemini_api_key_input.strip()
         if key:
             # Auto-detect key type
@@ -1649,6 +1702,9 @@ class State(rx.State):
 
         # Step 3: Triage
         triage = triage_files(file_analyses, max_gemini=5)
+        from codementor.deployment import external_ai_allowed
+        cloud_ai_consent = external_ai_allowed(self.cloud_external_ai_consent)
+        ai_targets = triage["gemini_targets"] if cloud_ai_consent else []
         flagged_count = len(triage["flagged"])
         clean_count = len(triage["clean"])
 
@@ -1723,13 +1779,15 @@ class State(rx.State):
         self.repo_scan_progress = (
             f"Static analysis done — {flagged_count} flagged, {clean_count} clean."
             + (" (Repo truncated at 200 files)" if truncated else "")
-            + f"\n\nSending {len(triage['gemini_targets'])} flagged files to AI..."
+            + (f"\n\nSending {len(ai_targets)} flagged files to AI..."
+               if cloud_ai_consent else
+               "\n\nAI suggestions were skipped because external AI consent is disabled.")
         )
         yield
 
         # Step 4: Gemini on flagged files only
         gemini_parts = []
-        for idx, target in enumerate(triage["gemini_targets"]):
+        for idx, target in enumerate(ai_targets):
             self.repo_scan_progress = (
                 f"Getting AI analysis for flagged file {idx + 1}/{len(triage['gemini_targets'])}: "
                 f"{target['filename']}..."
@@ -1756,7 +1814,7 @@ class State(rx.State):
         self.repo_scan_progress = (
             f"✅ Repo scan complete — {total} files analyzed, "
             f"{flagged_count} flagged, "
-            f"{len(triage['gemini_targets'])} AI-reviewed."
+            f"{len(ai_targets)} AI-reviewed."
         )
         self.is_repo_scanning = False
         self._notify(

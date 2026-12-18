@@ -12,6 +12,16 @@ def public_mode() -> bool:
     return os.getenv("DEVMENTOR_PUBLIC_DEPLOYMENT", "false").strip().lower() in {"1", "true", "yes"}
 
 
+def reflex_cloud_mode() -> bool:
+    """Whether this process is the separately configured Reflex Cloud build."""
+    return os.getenv("DEVMENTOR_CLOUD_MODE", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def external_ai_allowed(consent: bool) -> bool:
+    """Require explicit per-browser consent before hosted providers see user data."""
+    return not reflex_cloud_mode() or bool(consent)
+
+
 _rate_lock = threading.Lock()
 _requests: dict[tuple[str, str], deque[float]] = defaultdict(deque)
 try:

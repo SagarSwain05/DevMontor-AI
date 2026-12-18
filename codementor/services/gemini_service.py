@@ -36,7 +36,8 @@ OLLAMA_NUM_CTX = max(2048, int(os.environ.get("OLLAMA_NUM_CTX", "8192")))
 MAX_OPTIMIZATION_OUTPUT_TOKENS = max(512, int(os.environ.get("OLLAMA_MAX_OUTPUT_TOKENS", "4096")))
 
 GROQ_BASE      = "https://api.groq.com/openai/v1"
-GROQ_MODEL     = "llama-3.1-8b-instant"   # free, 128k context
+GROQ_MODEL     = "llama-3.1-8b-instant"   # Existing local-app fallback; unchanged outside Reflex Cloud.
+REFLEX_CLOUD_GROQ_MODEL = "qwen/qwen3.8-27b"
 
 OPENAI_MODEL   = "gpt-4o-mini"
 
@@ -56,6 +57,15 @@ def _load_openai_sdk():
         # This must never prevent Reflex or local Ollama functionality starting.
         logger.warning("OpenAI SDK is unavailable (%s)", type(exc).__name__)
         return None, None, None
+
+
+def _use_efficient_cloud_qwen(kwargs: dict, backend: str) -> dict:
+    """Use Qwen's supported non-thinking mode for bounded free-tier requests."""
+    from codementor.deployment import reflex_cloud_mode
+    if backend == "groq" and reflex_cloud_mode():
+        kwargs.setdefault("reasoning_effort", "none")
+        kwargs.setdefault("reasoning_format", "hidden")
+    return kwargs
 
 
 class _NativeOllamaCompletions:
@@ -132,6 +142,19 @@ def _ollama_running() -> bool:
 
 def _get_client() -> tuple["OpenAI | None", str, str]:
     """Return (client, backend_name, model_id) in priority order."""
+
+    # Reflex Cloud's 1 GiB Free machine cannot host Ollama. In this explicit
+    # deployment mode only the configured Groq endpoint is allowed; never fall
+    # through to a paid OpenAI account or probe 127.0.0.1.
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        OpenAI, _, _ = _load_openai_sdk()
+        key = os.environ.get("GROQ_API_KEY", "").strip()
+        if key and OpenAI is not None:
+            model = os.environ.get("GROQ_MODEL", REFLEX_CLOUD_GROQ_MODEL)
+            timeout = float(os.environ.get("DEVMENTOR_GENERATION_TIMEOUT", "45"))
+            return OpenAI(base_url=GROQ_BASE, api_key=key, timeout=timeout, max_retries=0), "groq", model
+        return None, "none", ""
 
     # 1 — Ollama (local). Use its native API so local inference does not
     # depend on the optional OpenAI SDK or its compatibility-layer behavior.
@@ -396,8 +419,9 @@ Code Structure:
             {"role": "user",   "content": user_prompt},
         ],
         temperature=0.2,
-        max_tokens=1200,
-        timeout=90,
+        max_tokens=700 if backend == "groq" and os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() == "true" else 1200,
+        timeout=float(os.environ.get("DEVMENTOR_GENERATION_TIMEOUT", "45"))
+        if backend == "groq" and os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() == "true" else 90,
     )
     if backend in ("openai", "groq"):
         kwargs["response_format"] = {"type": "json_object"}
@@ -409,6 +433,7 @@ Code Structure:
             "think": False,
             "format": _ANALYZE_RESPONSE_SCHEMA,
         }
+    _use_efficient_cloud_qwen(kwargs, backend)
 
     try:
         resp = client.chat.completions.create(**kwargs)
@@ -470,7 +495,8 @@ Source:
 ```{language}
 {code}
 ```"""
-    context_limit = OLLAMA_NUM_CTX if backend == "ollama" else 32768
+    cloud_mode = os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() == "true"
+    context_limit = OLLAMA_NUM_CTX if backend == "ollama" else (8192 if cloud_mode else 32768)
     # Code tokenization is highly model-dependent. This conservative estimate
     # prevents known context overflow; the model response's finish_reason is
     # still checked because estimates cannot guarantee a complete response.
@@ -511,6 +537,7 @@ Source:
         }
         kwargs["timeout"] = float(os.environ.get("OLLAMA_OPTIMIZATION_TIMEOUT", "150"))
         kwargs["keep_alive"] = os.environ.get("OLLAMA_KEEP_ALIVE", "5m")
+    _use_efficient_cloud_qwen(kwargs, backend)
 
     stage_timings["prompt_preparation_ms"] = round((time.perf_counter() - preparation_started) * 1000, 2)
 
@@ -623,24 +650,32 @@ async def chat_with_ai(
     system = _BEGINNER_CHAT_SYSTEM if beginner_mode else _CHAT_SYSTEM
 
     code_context = ""
+    from codementor.deployment import reflex_cloud_mode
     if code.strip():
-        code_context = f"\n\n[Current {language} code in editor:]\n```{language}\n{code[:3000]}\n```"
+        code_limit = 1800 if reflex_cloud_mode() else 3000
+        code_context = f"\n\n[Current {language} code in editor:]\n```{language}\n{code[:code_limit]}\n```"
     if rag_context:
         code_context += f"\n\n[Relevant code from project:]\n{rag_context}"
 
     openai_msgs = [{"role": "system", "content": system}]
-    for msg in messages[-12:]:
+    history = messages[-4:] if reflex_cloud_mode() else messages[-12:]
+    for msg in history:
         role = "user" if msg["role"] == "user" else "assistant"
-        openai_msgs.append({"role": role, "content": msg["content"]})
-    openai_msgs.append({"role": "user", "content": user_message + code_context})
+        content = str(msg["content"])
+        openai_msgs.append({"role": role, "content": content[-1400:] if reflex_cloud_mode() else content})
+    current_message = user_message[-1800:] if reflex_cloud_mode() else user_message
+    openai_msgs.append({"role": "user", "content": current_message + code_context})
 
     try:
-        resp = client.chat.completions.create(
+        kwargs = dict(
             model=model,
             messages=openai_msgs,
             temperature=0.7,
-            max_tokens=1500,
+            max_tokens=1024 if os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() == "true" else 1500,
+            timeout=float(os.environ.get("DEVMENTOR_GENERATION_TIMEOUT", "45")),
         )
+        _use_efficient_cloud_qwen(kwargs, backend)
+        resp = client.chat.completions.create(**kwargs)
         return resp.choices[0].message.content or "No response."
     except Exception as e:
         if _is_exception_type(e, "RateLimitError"):
@@ -680,12 +715,15 @@ async def analyze_repo_files(file_blocks: list[dict]) -> str:
     )
 
     try:
-        resp = client.chat.completions.create(
+        kwargs = dict(
             model=model,
             messages=[{"role": "user", "content": prompt}],
             temperature=0.3,
-            max_tokens=3000,
+            max_tokens=2000 if os.getenv("DEVMENTOR_CLOUD_MODE", "false").lower() == "true" else 3000,
+            timeout=float(os.environ.get("DEVMENTOR_GENERATION_TIMEOUT", "45")),
         )
+        _use_efficient_cloud_qwen(kwargs, backend)
+        resp = client.chat.completions.create(**kwargs)
         return resp.choices[0].message.content or "No response."
     except Exception as e:
         if _is_exception_type(e, "RateLimitError"):
@@ -696,6 +734,12 @@ async def analyze_repo_files(file_blocks: list[dict]) -> str:
 # ─── Status helper ────────────────────────────────────────────────────────────
 
 def get_ai_status() -> dict:
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        if os.environ.get("GROQ_API_KEY"):
+            model = os.environ.get("GROQ_MODEL", REFLEX_CLOUD_GROQ_MODEL)
+            return {"backend": "groq", "model": model, "status": "key_set"}
+        return {"backend": "none", "model": "", "status": "secrets_required"}
     if _ollama_running():
         model = os.environ.get("OLLAMA_MODEL", OLLAMA_MODEL)
         return {"backend": "ollama", "model": model, "status": "running"}
@@ -710,6 +754,13 @@ def get_ai_status() -> dict:
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def _no_client_message() -> str:
+    from codementor.deployment import reflex_cloud_mode
+    if reflex_cloud_mode():
+        return (
+            "## Hosted AI is not configured\n\n"
+            "The app owner must add `GROQ_API_KEY` to the Reflex Cloud app Secrets. "
+            "Static code analysis and control-flow generation continue to work without it."
+        )
     return (
         "## No AI Backend Available\n\n"
         "**Option 1 — Free Local AI:**\n"

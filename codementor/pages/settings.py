@@ -4,6 +4,7 @@ import reflex as rx
 from codementor.state import State
 from codementor.components.navbar import navbar, notification_toast
 from codementor.components.theme import COLORS
+from codementor.deployment import reflex_cloud_mode
 
 
 def settings_section(title: str, icon_name: str, *children) -> rx.Component:
@@ -47,16 +48,20 @@ def settings() -> rx.Component:
 
                 # Ollama (primary AI) section
                 settings_section(
-                    "Local AI — Ollama (Recommended)", "cpu",
+                    "Hosted AI — Reflex Cloud" if reflex_cloud_mode() else "Local AI — Ollama (Recommended)", "cpu",
                     rx.vstack(
                         rx.hstack(
                             rx.vstack(
-                                rx.text("No provider API key · Self-hosted · Limited by available hardware",
+                                rx.text("Server-side Groq Qwen + Gemini embeddings · API keys stay in Reflex Secrets"
+                                        if reflex_cloud_mode() else
+                                        "No provider API key · Self-hosted · Limited by available hardware",
                                         font_size="13px", font_weight="500",
                                         color=COLORS["text_secondary"]),
                                 rx.text(
-                                    "Run a coding model on your configured Ollama server. "
-                                    "Requests remain on that Ollama host; the app checks the configured endpoint and model.",
+                                    ("Reflex Cloud Free cannot host Ollama. Hosted AI calls use server-side provider Secrets and are blocked until you accept the workspace disclosure."
+                                     if reflex_cloud_mode() else
+                                     "Run a coding model on your configured Ollama server. "
+                                     "Requests remain on that Ollama host; the app checks the configured endpoint and model."),
                                     font_size="12px", color=COLORS["text_muted"],
                                     line_height="1.5",
                                 ),
@@ -74,7 +79,11 @@ def settings() -> rx.Component:
                             align="start", width="100%",
                         ),
                         # Model selector
-                        rx.hstack(
+                        rx.cond(
+                            reflex_cloud_mode(),
+                            rx.text("Hosted models: qwen/qwen3.8-27b · gemini-embedding-2 (768 dimensions)",
+                                    font_size="12px", color=COLORS["text_secondary"]),
+                            rx.hstack(
                             rx.vstack(
                                 rx.text("Model", font_size="12px",
                                         color=COLORS["text_muted"]),
@@ -101,9 +110,14 @@ def settings() -> rx.Component:
                                 align_self="flex-end",
                             ),
                             spacing="2", align="end", width="100%",
+                            ),
                         ),
                         # Quick-start instructions
-                        rx.box(
+                        rx.cond(
+                            reflex_cloud_mode(),
+                            rx.text("Configure GROQ_API_KEY and GEMINI_API_KEY in the Reflex Cloud app Secrets page. Never enter provider keys in this browser.",
+                                    font_size="11px", color=COLORS["text_muted"]),
+                            rx.box(
                             rx.vstack(
                                 rx.text("Quick start:", font_size="12px",
                                         font_weight="600",
@@ -130,8 +144,12 @@ def settings() -> rx.Component:
                             border_radius="6px",
                             padding="10px 14px",
                             width="100%",
+                            ),
                         ),
-                        rx.hstack(
+                        rx.cond(
+                            reflex_cloud_mode(),
+                            rx.box(),
+                            rx.hstack(
                             rx.badge("qwen3:4b", color_scheme="green",
                                      variant="soft", font_size="10px"),
                             rx.badge("nomic-embed-text", color_scheme="blue",
@@ -141,13 +159,21 @@ def settings() -> rx.Component:
                             rx.text("← Recommended models",
                                     font_size="11px", color=COLORS["text_muted"]),
                             spacing="2", align="center",
+                            ),
                         ),
                         spacing="3", width="100%",
                     ),
                 ),
 
-                # OpenAI fallback section
-                settings_section(
+                # Provider keys are never collected through the public browser.
+                rx.cond(
+                    reflex_cloud_mode(),
+                    settings_section(
+                        "Cloud provider credentials", "key",
+                        rx.text("Add GROQ_API_KEY and GEMINI_API_KEY in the Reflex Cloud app Secrets page. This browser form does not accept provider credentials.",
+                                font_size="12px", color=COLORS["text_muted"], line_height="1.5"),
+                    ),
+                    settings_section(
                     "OpenAI Fallback (Cloud)", "key",
                     rx.vstack(
                         rx.text(
@@ -205,6 +231,7 @@ def settings() -> rx.Component:
                         ),
                         spacing="3", width="100%",
                     ),
+                ),
                 ),
 
                 # GitHub integration section
@@ -297,7 +324,10 @@ def settings() -> rx.Component:
                                 rx.text("Private anonymous browser workspace active",
                                         font_size="13px", font_weight="600",
                                         color=COLORS["text_primary"]),
-                                rx.text("Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie. On the hosted service, code, files, questions and model inference are processed on the DevMentor-AI server, not your device. This is not an account: clearing cookies or changing browser profiles changes workspace access. People sharing one browser profile share its workspace.",
+                                rx.text(
+                                    ("Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie and temporary hosted storage. This is not an account: clearing cookies or changing browser profiles changes workspace access. If you enable hosted AI, source code and questions go to Groq; documents and RAG queries go to Google's Gemini Embeddings API. Google states that content submitted on its free API tier may be used to improve its products. Do not submit confidential code."
+                                     if reflex_cloud_mode() else
+                                     "Your audit history, snippets and uploaded RAG documents are scoped to a signed browser cookie. On the hosted service, code, files, questions and model inference are processed on the DevMentor-AI server, not your device. This is not an account: clearing cookies or changing browser profiles changes workspace access. People sharing one browser profile share its workspace."),
                                         font_size="12px", color=COLORS["text_muted"],
                                         line_height="1.55"),
                                 spacing="1", align="start", flex="1",
@@ -365,15 +395,16 @@ def settings() -> rx.Component:
                                 rx.text("Execution Timeout",
                                         font_size="13px", font_weight="500",
                                         color=COLORS["text_secondary"]),
-                                rx.text("Code execution is limited to 10 seconds "
-                                        "to prevent infinite loops.",
+                                rx.text(("Run Code is disabled in Reflex Cloud; an isolated browser sandbox is not configured."
+                                         if reflex_cloud_mode() else
+                                         "Code execution is limited to 10 seconds to prevent infinite loops."),
                                         font_size="12px",
                                         color=COLORS["text_muted"]),
                                 spacing="1",
                                 align="start",
                                 flex="1",
                             ),
-                            rx.badge("10 seconds", color_scheme="gray",
+                            rx.badge("Disabled" if reflex_cloud_mode() else "10 seconds", color_scheme="gray",
                                      variant="soft"),
                             align="center",
                             width="100%",
@@ -383,8 +414,9 @@ def settings() -> rx.Component:
                                 rx.text("Sandbox Mode",
                                         font_size="13px", font_weight="500",
                                         color=COLORS["text_secondary"]),
-                                rx.text("Code runs in an isolated subprocess "
-                                        "without network access.",
+                                rx.text(("Server-side code execution is blocked on the public service."
+                                         if reflex_cloud_mode() else
+                                         "Code runs in an isolated subprocess without network access."),
                                         font_size="12px",
                                         color=COLORS["text_muted"]),
                                 spacing="1",
@@ -394,10 +426,10 @@ def settings() -> rx.Component:
                             rx.badge(
                                 rx.hstack(
                                     rx.icon("shield", size=11),
-                                    rx.text("Always On"),
+                                    rx.text("Blocked" if reflex_cloud_mode() else "Always On"),
                                     spacing="1",
                                 ),
-                                color_scheme="green",
+                                color_scheme="gray" if reflex_cloud_mode() else "green",
                                 variant="soft",
                             ),
                             align="center",
