@@ -86,6 +86,9 @@ are bounded per generation type to accommodate the existing output budgets. Thes
 are source and handler fixes; they do not establish that free GPU quota is
 currently available or that generation succeeds on the live Space.
 
+History entries label the overall quality score separately from the legacy
+style-only score, avoiding confusion between those two metrics.
+
 Automated package tests and a local Gradio 6.33.1 Blocks construction check pass.
 Live, non-generation handler checks have verified analysis/quality parity for one
 fixed sample in both Spaces. Interactive browser tests of the latest package and

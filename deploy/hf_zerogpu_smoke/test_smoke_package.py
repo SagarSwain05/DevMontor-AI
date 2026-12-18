@@ -368,6 +368,13 @@ class DeploymentPackageTests(unittest.TestCase):
                 analyzed = app.analyze_action(source, "python", "sample.py", token)
                 analysis_state = analyzed[4]
                 self.assertIn("audit_id", analysis_state)
+                with patch.object(app, "get_history", return_value=[{
+                    "date_display": "2026-12-18 12:00:00", "filename": "sample.py",
+                    "quality": {"overall_score": 85}, "style_score": 60,
+                    "audit_id": analysis_state["audit_id"],
+                }]):
+                    history_update, _rows, _status = app.history_refresh(token)
+                self.assertIn("Quality 85/100 · Style 60/100", history_update["choices"][0][0])
                 candidate = "def value():\n    return 2\n"
                 class ZeroGPUQuotaExceeded(RuntimeError):
                     pass

@@ -448,7 +448,15 @@ def ask_rag_action(question: str, filter_type: str, token: str):
 def history_refresh(token: str):
     owner_id = _owner(token)
     rows = get_history(owner_id)
-    choices = [(f"{row['date_display']} · {row['filename']} · {row['style_score']}/100", row["audit_id"]) for row in rows]
+    choices = []
+    for row in rows:
+        quality = row.get("quality") or {}
+        overall = quality.get("overall_score")
+        score_label = (
+            f"Quality {int(round(overall))}/100 · Style {row['style_score']}/100"
+            if overall is not None else f"Style {row['style_score']}/100"
+        )
+        choices.append((f"{row['date_display']} · {row['filename']} · {score_label}", row["audit_id"]))
     return gr.update(choices=choices, value=choices[0][1] if choices else None), rows, f"{len(rows)} private audit(s) in this hosted workspace. Free Space storage is ephemeral."
 
 
