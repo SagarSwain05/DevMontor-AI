@@ -20,7 +20,7 @@ remaining academic approval items are stated explicitly.
 | 10-minute demonstration plan | `docs/demo_script.md` | Follow timed script | VERIFIED as a plan; no video recorded |
 | README and reproducible setup | `README.md`, `.env.example`, `requirements.txt` | Follow Local Setup | VERIFIED for documented existing setup |
 | Reflex versus Streamlit/Gradio requirement | `README.md` | Obtain instructor sign-off if another UI framework is mandated | PARTIAL: Reflex is intentionally retained; instructor approval may be needed |
-| Preliminary public deployment | `README.md`, `docs/huggingface_zerogpu.md` | Open the primary Space and its standalone app | VERIFIED: Sagar Space serves the full app; Saanvi Space awaits write permission |
+| Preliminary public deployment | `README.md`, `docs/huggingface_zerogpu.md` | Open both Space pages and standalone apps | VERIFIED: both Spaces serve the full app on free `zero-a10g`; generation evaluation remains pending |
 | Cloud generation accuracy / demo video | Cloud evaluation is resumable in `deploy/hf_zerogpu_smoke/evaluation/`; video not recorded | Run batches only after free ZeroGPU quota is verified; record demo separately | PENDING; no cloud metrics claimed |
 
 ## Rubric category status (no speculative marks)
