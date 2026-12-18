@@ -1,0 +1,24 @@
+# Gradio, PyTorch, and the `spaces` ZeroGPU integration are supplied by the
+# Space image (Gradio 6.33.1, PyTorch 2.13.0, spaces 0.52.1).
+transformers==5.17.0
+sentence-transformers==6.3.0
+huggingface-hub==1.16.1
+accelerate==1.10.1
+einops==0.8.1
+
+# Shared deterministic code-analysis services.
+pyflakes==3.4.0
+pycodestyle==2.15.0
+radon==6.0.1
+bandit==1.9.4
+networkx==3.7
+matplotlib==3.11.2
+
+# LangChain-based cloud Nomic + Chroma + BM25 hybrid retrieval.
+langchain-core==1.9.5
+langchain-community==0.4.2
+langchain-chroma==1.2.0
+langchain-text-splitters==1.2.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+safetensors==0.8.0

@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "captured_date": "2026-12-18",
+  "base_commit": "61f4e7d076ae94e686c3c9b28525857bc6424284",
+  "manifest_status": "Full hosted application implemented in the isolated source package; primary Space is still the compatibility probe until this package is reviewed and deployed; full GPU evaluation is quota-gated.",
+  "local_environment": {
+    "python": "3.14.0",
+    "torch": "2.9.0",
+    "transformers": "4.57.1",
+    "sentence_transformers": "5.1.2",
+    "gradio": "not installed",
+    "spaces": "not installed",
+    "ollama_endpoint": "http://127.0.0.1:11434"
+  },
+  "space_base_observed": {
+    "python": "3.12.12",
+    "gradio": "6.33.1",
+    "torch": "2.13.0",
+    "huggingface_hub": "1.16.1",
+    "spaces": "0.52.1",
+    "transformers": "5.17.0",
+    "sentence_transformers": "6.3.0"
+  },
+  "space_target_dependency_pins": {
+    "transformers": "5.17.0",
+    "sentence_transformers": "6.3.0",
+    "huggingface_hub": "1.16.1",
+    "accelerate": "1.10.1",
+    "einops": "0.8.1"
+  },
+  "rag_generation": {
+    "local_ollama_tag": "qwen3:4b",
+    "local_ollama_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "local_size_bytes": 2497293931,
+    "local_architecture": "qwen3",
+    "local_parameter_count": 4022468096,
+    "local_version": "2507",
+    "local_finetune": "Thinking",
+    "local_quantization": "Q4_K_M",
+    "local_native_context": 262144,
+    "effective_context_tokens": 8192,
+    "effective_max_output_tokens": 512,
+    "effective_temperature": 0,
+    "effective_sampling": "greedy",
+    "local_reasoning_option": false,
+    "local_chat_template_sha256": "2d54db2b9bb29ce7db54fea63a891f5859603813c555b1f88b5e0994652897f9",
+    "local_chat_template_chars": 1506,
+    "local_template_contains_think_marker": true,
+    "local_template_has_enable_thinking_switch": false,
+    "fixed_probe_local_generation": {
+      "method": "LangChain ChatOllama invoke using the versioned project prompt, fixed public evidence, temperature=0, num_ctx=8192, num_predict=512, reasoning=false",
+      "elapsed_seconds": 15.526,
+      "input_tokens": 226,
+      "output_tokens": 512,
+      "total_tokens": 738,
+      "output_character_count": 1994,
+      "analysis_style_output_detected": true,
+      "answer_completed_within_model_budget": false,
+      "privacy_safe_pipeline_fallback": "Vector search compares embedding similarity and is useful when a query uses different words from the source. BM25 is lexical ranking based on query terms and is strong for exact identifiers, API names, and error strings. [SOURCE: rag_hybrid.md]",
+      "fallback_sources": [
+        "rag_hybrid.md"
+      ],
+      "raw_model_output_stored": false
+    },
+    "prompt_name": "devmentor-rag-grounded-answer",
+    "prompt_version": "v1",
+    "rag_system_prompt_sha256": "b3ea5d5c0dd8c7726d7f1b21e3dfa7cf75e98d007aaf4d2e8b19272b9258f1c0",
+    "canonical_prompt_module_sha256": "78ce37546fa8fb6089985909f6477406af666cecbf5bddd6fc87b14a46ec4200",
+    "cloud_candidate": {
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea",
+      "license": "Apache-2.0",
+      "card_weight_type": "BF16",
+      "tokenizer_class": "Qwen2TokenizerFast",
+      "vocabulary_size": 151669,
+      "chat_template_sha256": "be61f0076d80bf486ec046a97f140876fbdce1b632e9846389d084c2179d25fe",
+      "fixed_prompt_tokens": 226,
+      "local_fixed_prompt_tokens": 226,
+      "thinking_marker": "Tokenizer template adds <think>; enable_thinking=False does not change the rendered prompt",
+      "thinking_mode": "Thinking-only; local reasoning=false behavior is not equivalent until runtime outputs are compared"
+    },
+    "known_difference": "The upstream checkpoint matches the local 2507 model family/revision, but BF16 weights are not numerically identical to Ollama Q4_K_M. The cloud probe must use the same 8192 input budget and 512 output budget and check whether thinking consumes the final-answer budget."
+  },
+  "embeddings": {
+    "local_ollama_tag": "nomic-embed-text:latest",
+    "local_ollama_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "local_size_bytes": 274302450,
+    "local_architecture": "nomic-bert",
+    "local_parameter_count": 136727040,
+    "local_weight_type": "F16",
+    "local_model_context": 2048,
+    "local_embedding_dimension": 768,
+    "local_embedding_template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+    "local_template_chars": 13,
+    "local_query_document_prefixes": "none; LangChain OllamaEmbeddings sends raw text",
+    "local_baseline": {
+      "method": "Exact RecursiveCharacterTextSplitter settings from pipeline.py; five bundled public sample documents, one chunk per document; in-memory local Ollama embeddings; Chroma untouched",
+      "chunk_count": 5,
+      "query_count": 5,
+      "dimensions": 768,
+      "l2_norms": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recall_at_4": 1.0,
+      "mrr": 1.0,
+      "rankings": [
+        {
+          "id": "e01",
+          "expected_source": "python_async.md",
+          "top4_sources": [
+            "python_async.md",
+            "rag_hybrid.md",
+            "chroma_persistence.txt",
+            "security.txt"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e04",
+          "expected_source": "chroma_persistence.txt",
+          "top4_sources": [
+            "chroma_persistence.txt",
+            "rag_hybrid.md",
+            "python_async.md",
+            "security.txt"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e07",
+          "expected_source": "rag_hybrid.md",
+          "top4_sources": [
+            "rag_hybrid.md",
+            "testing.py",
+            "chroma_persistence.txt",
+            "python_async.md"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e11",
+          "expected_source": "security.txt",
+          "top4_sources": [
+            "security.txt",
+            "python_async.md",
+            "chroma_persistence.txt",
+            "rag_hybrid.md"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e13",
+          "expected_source": "testing.py",
+          "top4_sources": [
+            "testing.py",
+            "rag_hybrid.md",
+            "python_async.md",
+            "security.txt"
+          ],
+          "rank": 1
+        }
+      ],
+      "cosine_matrix": {
+        "e01": {
+          "chroma_persistence.txt": 0.49449433,
+          "python_async.md": 0.77997038,
+          "rag_hybrid.md": 0.50552809,
+          "security.txt": 0.49059058,
+          "testing.py": 0.46994489
+        },
+        "e04": {
+          "chroma_persistence.txt": 0.62866615,
+          "python_async.md": 0.54866851,
+          "rag_hybrid.md": 0.55217771,
+          "security.txt": 0.53660094,
+          "testing.py": 0.48021596
+        },
+        "e07": {
+          "chroma_persistence.txt": 0.54650701,
+          "python_async.md": 0.51157985,
+          "rag_hybrid.md": 0.78832771,
+          "security.txt": 0.4620855,
+          "testing.py": 0.57380498
+        },
+        "e11": {
+          "chroma_persistence.txt": 0.46323101,
+          "python_async.md": 0.49981248,
+          "rag_hybrid.md": 0.45237072,
+          "security.txt": 0.63497557,
+          "testing.py": 0.42933671
+        },
+        "e13": {
+          "chroma_persistence.txt": 0.45675913,
+          "python_async.md": 0.49377176,
+          "rag_hybrid.md": 0.50102456,
+          "security.txt": 0.45773378,
+          "testing.py": 0.81865747
+        }
+      }
+    },
+    "sample_raw_embeddings": {
+      "dimensions": [
+        768,
+        768,
+        768
+      ],
+      "l2_norms": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "query_to_relevant_cosine": 0.58372955,
+      "query_to_unrelated_cosine": 0.5021639,
+      "relevant_minus_unrelated_gap": 0.08156565,
+      "text_scope": "three fixed public/project-safe diagnostic strings; raw strings are not persisted here"
+    },
+    "cloud_candidate": {
+      "model_id": "nomic-ai/nomic-embed-text-v1.5",
+      "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+      "license": "Apache-2.0",
+      "card_tensor_type": "F32",
+      "external_code_repo": "nomic-ai/nomic-bert-2048",
+      "external_code_revision": "7710840340a098cfb869c4f65e87cf2b1b70caca",
+      "sentence_transformer_pooling": "mean-token pooling, 768 dimensions; L2 normalization explicitly enabled in the probe",
+      "code_dependencies": [
+        "einops",
+        "safetensors"
+      ],
+      "model_card_recommends": "search_document: prefix for corpus text and search_query: prefix for queries"
+    },
+    "known_difference": "The first cloud probe compares raw-text embeddings to match current local preprocessing and also measures the official prefixes. Changing to prefixes requires re-indexing and a fresh evaluation; no such change is authorized or included in this probe.",
+    "hf_cpu_probe": {
+      "probe_commit": "c5c887109d90a526d4c1a0560a8ea367e4f77ad2",
+      "status": "completed on the public primary Space; fixed inputs only; CPU execution; no GPU allocation",
+      "model_revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+      "model_code_revision": "7710840340a098cfb869c4f65e87cf2b1b70caca",
+      "device": "cpu",
+      "dimensions": 768,
+      "l2_normalized": true,
+      "transformer_tokenizer": "BertTokenizer",
+      "max_sequence_length": 8192,
+      "sentence_transformer_modules": [
+        "Transformer",
+        "Pooling"
+      ],
+      "nomic_attention_mask_compat_shim_active": true,
+      "source_documents_match_local_files_byte_for_byte": true,
+      "fixed_probe_queries": 5,
+      "retrieval_recall_at_4": 1.0,
+      "mrr": 1.0,
+      "expected_source_top1_matches": 5,
+      "local_cloud_top1_match_rate": 1.0,
+      "local_cloud_top4_set_overlap_rate": 0.9,
+      "local_cloud_top4_exact_order_matches": 0,
+      "mean_absolute_pairwise_cosine_delta": 0.04413123,
+      "maximum_absolute_pairwise_cosine_delta": 0.10337683,
+      "warm_cpu_encode_seconds": 0.226,
+      "model_load_or_cache_seconds": 4.13,
+      "interpretation": "All five expected source documents rank first, but cosine scores differ materially and the local/cloud ordered top-four lists do not match. Embedding parity and the 15-case application evaluation are not established.",
+      "cloud_raw_cosine_matrix": {
+        "e01": {
+          "chroma_persistence.txt": 0.51918502,
+          "python_async.md": 0.75901705,
+          "rag_hybrid.md": 0.46954238,
+          "security.txt": 0.48333028,
+          "testing.py": 0.43780578
+        },
+        "e04": {
+          "chroma_persistence.txt": 0.69121207,
+          "python_async.md": 0.46727847,
+          "rag_hybrid.md": 0.46648264,
+          "security.txt": 0.54680473,
+          "testing.py": 0.41236344
+        },
+        "e07": {
+          "chroma_persistence.txt": 0.59040283,
+          "python_async.md": 0.55342689,
+          "rag_hybrid.md": 0.6903356,
+          "security.txt": 0.55105401,
+          "testing.py": 0.57840303
+        },
+        "e11": {
+          "chroma_persistence.txt": 0.46507513,
+          "python_async.md": 0.4220818,
+          "rag_hybrid.md": 0.34899389,
+          "security.txt": 0.61759753,
+          "testing.py": 0.3801243
+        },
+        "e13": {
+          "chroma_persistence.txt": 0.45648544,
+          "python_async.md": 0.46967961,
+          "rag_hybrid.md": 0.45439942,
+          "security.txt": 0.42846454,
+          "testing.py": 0.77119704
+        }
+      },
+      "pooling": {
+        "module": "Pooling",
+        "mode": "mean"
+      },
+      "prefixed_cpu_encode_seconds": 0.223,
+      "model_load_or_cached_seconds": 3.897,
+      "rankings": [
+        {
+          "id": "e01",
+          "expected_source": "python_async.md",
+          "top4_sources": [
+            "python_async.md",
+            "chroma_persistence.txt",
+            "security.txt",
+            "rag_hybrid.md"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e04",
+          "expected_source": "chroma_persistence.txt",
+          "top4_sources": [
+            "chroma_persistence.txt",
+            "security.txt",
+            "python_async.md",
+            "rag_hybrid.md"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e07",
+          "expected_source": "rag_hybrid.md",
+          "top4_sources": [
+            "rag_hybrid.md",
+            "chroma_persistence.txt",
+            "testing.py",
+            "python_async.md"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e11",
+          "expected_source": "security.txt",
+          "top4_sources": [
+            "security.txt",
+            "chroma_persistence.txt",
+            "python_async.md",
+            "testing.py"
+          ],
+          "rank": 1
+        },
+        {
+          "id": "e13",
+          "expected_source": "testing.py",
+          "top4_sources": [
+            "testing.py",
+            "python_async.md",
+            "chroma_persistence.txt",
+            "rag_hybrid.md"
+          ],
+          "rank": 1
+        }
+      ]
+    }
+  },
+  "zerogpu_constraints_from_current_official_docs": {
+    "allowed_space_sdk": "Gradio only",
+    "gradio_minimum": "4+",
+    "supported_python_versions_listed": [
+      "3.12.12",
+      "3.10.13"
+    ],
+    "supported_torch_versions_listed": "2.8.0 and newer listed versions",
+    "default_large_hardware": "half NVIDIA RTX Pro 6000 Blackwell, 48 GB VRAM",
+    "free_account_gpu_quota": "5 minutes per account per day; queue priority is below paid tiers",
+    "free_account_hosting_limit": "up to two ZeroGPU Spaces when account is in good standing, verified, and older than 30 days",
+    "existing_space_sdk_hardware_and_visibility": "authenticated Hub API confirmed the primary Space is public, Gradio SDK, and requests zero-a10g; current hardware is null while app is not running",
+    "paid_usage_guard": "Do not use PRO credits or paid hardware; stop if the account UI indicates any charge or credit use."
+  },
+  "space_build_failure_and_fix": {
+    "first_upload_commit": "e703cde9b57dfbab1a6aa05b7c394d6367322a6f",
+    "observed_status": "BUILD_ERROR",
+    "root_cause": "Gradio 6.33.1 requires huggingface-hub>=1.16.0,<3.0 while Transformers 4.57.1 requires huggingface-hub>=0.34.0,<1.0, so pip cannot resolve the Space environment.",
+    "fix_in_current_worktree": "Pin Transformers 5.17.0, Sentence Transformers 6.3.0 and Hugging Face Hub 1.16.1 to satisfy the observed Gradio 6.33.1 constraints.",
+    "rebuild_uploaded": true,
+    "rebuild_commit": "7c418778d7aad5f50303dc0e2d01c154430a3e42",
+    "runtime_verification": "Space RUNNING; Gradio API responded HTTP 200 after rebuild"
+  },
+  "space_startup_failure_and_fix": {
+    "observed_stage": "APP_STARTING",
+    "root_cause": "The exported app ran at /app/app.py but computed REPO_ROOT as PACKAGE_DIR.parents[1], which raises IndexError because /app has only one parent entry.",
+    "fix_in_current_worktree": "Search the package directory and its parents for the shared src/prompts.py, which works in both the repository tree and the flattened Space export.",
+    "corrective_upload_commit": "676cd39e0539416407c5cf17d0921c5d7eddd46c",
+    "restarted_status": "RUNNING; app API and probe endpoints respond HTTP 200",
+    "latest_verified_space_commit": "cecfea652b4fab7999d6883a984c3a61f25595b1"
+  },
+  "nomic_transformers_compatibility_failure_and_fix": {
+    "observed_error_type": "AttributeError",
+    "observed_error": "'NomicBertModel' object has no attribute 'get_extended_attention_mask'",
+    "root_cause": "The pinned Nomic remote model code calls a Transformers 4 PreTrainedModel helper removed in Transformers 5.17.0.",
+    "fix_in_current_worktree": "Install a small instance-level compatibility method that constructs the same additive encoder mask for 2D or 3D attention masks and errors on unsupported dimensions.",
+    "cloud_embedding_rerun": "successful on CPU at the public Space; 768-dimensional normalized vectors returned; retrieval recall@4=1.0 and MRR=1.0 on five fixed probes",
+    "corrective_upload_commit": "68ff97ce480f080e14dd94ca296314eccf9bc237",
+    "followup_reporting_fix_commit": "c5c887109d90a526d4c1a0560a8ea367e4f77ad2"
+  },
+  "verification": {
+    "local_ollama_metadata": "measured with read-only `ollama list`, `ollama show --verbose`, and the local Ollama API",
+    "local_embedding_probe": "measured three fixed strings and five approved sample documents with five fixed questions; exact production splitter was used for in-memory rankings and Chroma was untouched",
+    "hf_zero_gpu_python_or_torch_runtime": "requirements installed after dependency correction; app startup then failed on repository-root path indexing; corrected path lookup awaits upload/restart",
+    "hf_checkpoint_loading": "Qwen model snapshot and 398 weights loaded at Space startup; no generation executed",
+    "hf_zero_gpu_allocation": "User-reported: probe ran on NVIDIA RTX PRO 6000 Blackwell, 48 GB allocation; no additional GPU call made in this task.",
+    "hf_generation_and_memory": "User-reported manual run of the existing primary Space probe: complete cited answer; 9.773 seconds; 30.083 tokens/second; approximate peak GPU memory 7857 MB; not independently repeated during this task.",
+    "hf_nomic_embedding_parity": "CPU inference succeeded; five fixed probes all retrieved the expected source at rank 1, while mean cosine delta was 0.04413123, max was 0.10337683, top-four set overlap 0.9, and ordered top-four match 0/5; numerical/ranking parity not established",
+    "cloud_quality_parity": "Not established for full app; 15-case cloud generation evaluation is quota-gated.",
+    "upload_or_publication": "primary Space only; latest remote main commit cecfea652b4fab7999d6883a984c3a61f25595b1; allowlisted seven-file probe only; no GitHub repository or second Space changed",
+    "hf_zero_gpu_runtime": "public Space API HTTP 200; Space RUNNING with current and requested hardware zero-a10g; ZeroGPU-decorated endpoint exists but was not invoked",
+    "zero_gpu_quota_check": "GET /api/spaces/zero-gpu/quota returned HTTP 403 Authorization error for the authenticated local HF token; token itself was not displayed",
+    "deployment_package": "Full app added in isolated worktree; Python compilation and package unittest results are recorded in deployment_package; primary Space remains compatibility probe until deployment.",
+    "langfuse_hosted": "Not implemented in hosted adaptation; local Reflex Langfuse integration unchanged."
+  },
+  "deployment_package": {
+    "application": "Gradio Blocks adaptation reusing shared deterministic analyzers, quality scoring, optimization validation, AST CFG, GitHub fetcher, audit store, RAG prompt and retrieval contract",
+    "source_package_path": "deploy/hf_zerogpu_smoke/",
+    "primary_space_currently_serves": "Compatibility probe; full app package has not yet been uploaded",
+    "runtime_generation": "Qwen3-4B-Thinking-2507 pinned revision, BF16, 8192 context; app uses 512 RAG max-new-token cap to match local num_predict=512",
+    "embedding": "Nomic embed text v1.5 pinned revision, CPU, raw text, 768D normalized vectors",
+    "public_safety": "No arbitrary code execution, no arbitrary host directory scanning, bounded public GitHub fetch, owner-filtered uploads/audits",
+    "persistence": "Chroma and SQLite use Space filesystem; ephemeral storage is disclosed",
+    "langfuse": "Not implemented in hosted adaptation; local Reflex integration is unchanged",
+    "source_package_tests": "11 deployment package tests passed on Python 3.14 using existing project dependencies; includes actual temporary Chroma persistence/reingestion with deterministic test-only embeddings",
+    "gradio_ui_build": "Not run locally: Gradio and Pillow are absent; installing in an isolated Python 3.12 venv was blocked by network DNS restrictions",
+    "full_15_case_cloud_eval": "Pending user confirmation of remaining free ZeroGPU quota",
+    "browser_acceptance": "Pending actual deployment of the full app",
+    "space_build_latest": "The first full-app build failed because safetensors 0.7.0 conflicted with transformers 5.17.0. Corrected pin 0.8.0 passed a full dry-run dependency resolution; rebuild not yet pushed."
+  },
+  "quota_gate": {
+    "quota_api_result": "HTTP 403 Authorization error",
+    "prior_manual_gpu_probe": "User-reported successful single probe",
+    "additional_inference": "No further GPU calls until the account owner confirms the free quota remaining",
+    "paid_resources": "Not enabled or used"
+  },
+  "full_app_dependency_failure_and_fix": {
+    "failed_space_commit": "1a55fb701ba809f0e5ac8bdec38985487b92d9cd",
+    "observed_stage": "BUILD_ERROR during combined pip dependency installation",
+    "root_cause": "The Space base command installs transformers==5.17.0, while the deployment requirements pinned safetensors==0.7.0. Transformers 5.17.0 declares safetensors>=0.8.0.",
+    "fix": "Pin safetensors==0.8.0 in the Space package requirements.",
+    "verification": "A dry-run pip resolver using CPython 3.12 and the Space base package arguments resolved the complete pinned set successfully; no packages were installed by this check.",
+    "next": "Push corrective requirements and rebuild the primary Space; verify RUNNING and browser/API before moving the same release to the secondary Space."
+  },
+  "full_app_startup_failure_and_fix": {
+    "failed_space_commit": "71512f952fc99e5af94344453a8e699b138d27c6",
+    "observed_stage": "APP_STARTING then BUILD_ERROR",
+    "root_cause": "Gradio 6.33.1 Chatbot.__init__ no longer accepts the legacy type=\"messages\" constructor argument.",
+    "fix": "Use the Gradio 6 default Chatbot message-dictionary format without the removed type argument.",
+    "verification": "Fix is covered by the model-free app UI construction test; rebuilt Space runtime check is pending."
+  }
+}

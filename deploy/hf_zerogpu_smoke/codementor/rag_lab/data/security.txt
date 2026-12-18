@@ -1,0 +1,3 @@
+# Secure secret management
+
+Never commit API keys, passwords, or access tokens to source control. Read secrets from environment variables or a local untracked .env file. Add .env to .gitignore. Rotate a credential immediately if it was exposed in a repository. Use least-privilege credentials and avoid logging secret values.
