@@ -68,8 +68,9 @@ The exact deploy command is available via `bash scripts/deploy_reflex_cloud.sh`.
 
 ## Verification status
 
-- **Verified:** account tier and project quotas; zero deployed apps; `c1m1` size and `sin` region are currently listed; local dependency check after adding `langchain-openai==1.8.10` passes.
-- **Pending:** remote build, deployment URL/status, runtime memory, external provider key setup, hosted browser workflows, hosted RAG evaluation, and hosted Langfuse delivery.
+- **Verified:** account tier and project quotas; zero deployed apps; `c1m1` size and `sin` region are currently listed; production frontend export and sanitized backend archive pass; cloud-mode app import used about 120 MiB RSS; local dependency and automated test checks pass.
+- **Blocked pending account action:** the first live deploy request was rejected by Reflex with `please activate your plan to create apps`. The account API reports Free tier and available quota, but app creation remains disabled until the account's Free plan is activated in the Reflex dashboard. No app or deployment was created by the rejected request.
+- **Pending after activation:** remote build, deployment URL/status, hosted runtime memory, external provider keys, hosted browser workflows, hosted RAG evaluation, and hosted Langfuse delivery.
 - **Not claimed:** public code execution, persistent hosted storage, cloud accuracy parity, or an active deployment.
 
 The local academic application remains launched on `http://127.0.0.1:3000` using the project's normal command. This deployment branch does not replace the academic branch or prior Reflex/Spaces apps.
