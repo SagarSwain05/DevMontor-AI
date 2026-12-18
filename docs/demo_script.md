@@ -16,7 +16,7 @@ For a live trace, configure Langfuse and run the academic public-data workflow.
 | 6:15–7:00 | Present the failure-to-fix: e08 Qwen output truncation/analysis-style response, the extraction/output-budget correction, and recorded before/after scores. Note any missing original trace honestly. |
 | 7:00–8:45 | Demonstrate existing code analysis, quality score, AI optimization preview and explicit apply/revert flow. Mention that code execution is disabled in public mode. |
 | 8:45–9:30 | Show GitHub repository import and persistent audit history; point out browser-workspace privacy boundaries and hosted-server processing disclosure. |
-| 9:30–10:00 | Give reproduction commands, known limitations, and the final checklist status. The local Reflex/Ollama app remains the academic demo; optionally show the preliminary Sagar Space as a separate hosted adaptation. State that cloud generation evaluation and the Saanvi deployment are pending. |
+| 9:30–10:00 | Give reproduction commands, known limitations, and the final checklist status. The local Reflex/Ollama app remains the academic demo; optionally show both preliminary Hugging Face Spaces as separate hosted adaptations. State that cloud generation evaluation remains pending. |
 
 ## Reproduction commands
 

@@ -13,7 +13,7 @@ DevMentor-AI brings code analysis, repository context, and a grounded developer 
 
 - **Local academic edition:** run the Reflex app with Ollama using the setup below. This remains the primary environment for reproducing the academic evaluation and optional Langfuse traces.
 - **Preliminary hosted edition:** [Sagar's Hugging Face Space](https://huggingface.co/spaces/sagarswain/DevMentor-AI) · [standalone app](https://sagarswain-devmentor-ai.hf.space). This is a Gradio adaptation using free ZeroGPU; generation evaluation is pending and it is not a substitute for the local evaluation results below.
-- **Saanvi's hosted Space:** [Space page](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI) · deployment is pending write access for the logged-in Hugging Face account; the page does not yet serve the application.
+- **Saanvi's hosted Space:** [Saanvi's Hugging Face Space](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI) · [standalone app](https://saanvisahoo26-devmentor-ai.hf.space). It runs the same reviewed Gradio source on free ZeroGPU. Both public pages/configs return HTTP 200; remote non-GPU analysis, quality scoring, and control-flow checks passed. Interactive browser coverage and model-backed cloud evaluation remain pending.
 
 The cloud app processes prompts and uploads on the hosted server, uses ephemeral free-Space storage, and may queue or refuse inference when ZeroGPU quota is unavailable. Public mode disables arbitrary code execution and server-directory scanning. See [hosted edition notes](docs/huggingface_zerogpu.md).
 

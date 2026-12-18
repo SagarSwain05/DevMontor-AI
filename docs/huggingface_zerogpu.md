@@ -4,12 +4,13 @@ The original Reflex/Ollama application remains the primary academic edition. A s
 
 ## Current public status
 
-- Primary Space: [Sagar's DevMentor-AI](https://huggingface.co/spaces/sagarswain/DevMentor-AI) · [standalone app](https://sagarswain-devmentor-ai.hf.space). The deployment returned HTTP 200, loaded the complete Gradio application, and passed remote CPU-side checks for static analysis, quality output, control flow, workspace-scoped history, temporary TXT ingestion/removal, refusal, Markdown metadata filtering, and public GitHub import.
-- Secondary Space: [Saanvi's DevMentor-AI](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI). Publication is blocked because the currently logged-in HF identity has read access but not write permission. The Space does not yet contain the application. Its owner can add `sagarswain` with write access, or publish the reviewed `deploy/hf_zerogpu_smoke/` package from an authorized account.
+- Primary Space: [Sagar's DevMentor-AI](https://huggingface.co/spaces/sagarswain/DevMentor-AI) · [standalone app](https://sagarswain-devmentor-ai.hf.space). It is running on free `zero-a10g`; its page, config and theme endpoints returned HTTP 200. Remote CPU-side checks passed for static analysis, quality output, control flow, workspace-scoped history, temporary TXT ingestion/removal, refusal, Markdown metadata filtering, and public GitHub import.
+- Secondary Space: [Saanvi's DevMentor-AI](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI) · [standalone app](https://saanvisahoo26-devmentor-ai.hf.space). Commit `ffa3cf4799cbfbc709f9cf4f8cef9ccb68c1faf7` is published and verified on `main`. It is running on free `zero-a10g`; page, config, and theme endpoints returned HTTP 200. Workspace initialization, static analysis, quality output, and control-flow checks passed remotely.
+- The two Spaces use identical allowlisted application-source files; their README metadata and deployment URLs are Space-specific.
 - The cloud 15-case generation evaluation, live recommendations, optimization, chat, and generated citation checks remain pending. The ZeroGPU quota endpoint returned HTTP 403; no further model calls are made until free quota is verified.
 - Hosted Langfuse trace delivery is not implemented in this adaptation. The local Reflex edition retains its optional, verified Langfuse integration and its separate evaluation evidence.
 
-These cloud API checks are not interactive-browser acceptance tests and are not RAG accuracy metrics. The local academic results in the main README are not cloud results.
+These cloud API checks are not interactive-browser acceptance tests and are not RAG accuracy metrics. Theme configuration and navigation components were verified through the served Gradio config; no screenshot-based visual check was available. The local academic results in the main README are not cloud results.
 
 ## Hosted configuration and limitations
 
