@@ -20,7 +20,8 @@ remaining academic approval items are stated explicitly.
 | 10-minute demonstration plan | `docs/demo_script.md` | Follow timed script | VERIFIED as a plan; no video recorded |
 | README and reproducible setup | `README.md`, `.env.example`, `requirements.txt` | Follow Local Setup | VERIFIED for documented existing setup |
 | Reflex versus Streamlit/Gradio requirement | `README.md` | Obtain instructor sign-off if another UI framework is mandated | PARTIAL: Reflex is intentionally retained; instructor approval may be needed |
-| Public deployment URL / video | `README.md` placeholders | Publish only after real deployment/recording | BLOCKED / not claimed |
+| Preliminary public deployment | `README.md`, `docs/huggingface_zerogpu.md` | Open the primary Space and its standalone app | VERIFIED: Sagar Space serves the full app; Saanvi Space awaits write permission |
+| Cloud generation accuracy / demo video | Cloud evaluation is resumable in `deploy/hf_zerogpu_smoke/evaluation/`; video not recorded | Run batches only after free ZeroGPU quota is verified; record demo separately | PENDING; no cloud metrics claimed |
 
 ## Rubric category status (no speculative marks)
 
@@ -28,4 +29,4 @@ remaining academic approval items are stated explicitly.
 - **Orchestration (25): VERIFIED** — fresh Qwen3 4B/Nomic run verified hybrid retrieval, citations, refusals, and exact context configuration.
 - **Langfuse (20): VERIFIED** — real 15-item experiment, root/retrieval/model traces, model IDs, tags, session IDs, per-observation latency, and token usage were verified.
 - **Evaluation (20): VERIFIED** — fresh local and Langfuse 15-case runs passed 15/15; deterministic score definitions and reports are checked in.
-- **Repository/demo (15): PARTIAL** — structure, docs, and timed plan are prepared; no video/live deployment, and instructor approval may be required if Reflex is not accepted.
+- **Repository/demo (15): PARTIAL** — structure, docs, timed plan, and a preliminary public Space are available; cloud generation evaluation and demo video remain pending, and instructor approval may be needed if Reflex is not accepted.

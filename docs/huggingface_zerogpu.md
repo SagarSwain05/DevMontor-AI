@@ -1,0 +1,20 @@
+# Hugging Face ZeroGPU edition
+
+The original Reflex/Ollama application remains the primary academic edition. A separate Gradio package is deployed as a preliminary hosted companion on free Hugging Face ZeroGPU.
+
+## Current public status
+
+- Primary Space: [Sagar's DevMentor-AI](https://huggingface.co/spaces/sagarswain/DevMentor-AI) · [standalone app](https://sagarswain-devmentor-ai.hf.space). The deployment returned HTTP 200, loaded the complete Gradio application, and passed remote CPU-side checks for static analysis, quality output, control flow, workspace-scoped history, temporary TXT ingestion/removal, refusal, Markdown metadata filtering, and public GitHub import.
+- Secondary Space: [Saanvi's DevMentor-AI](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI). Publication is blocked because the currently logged-in HF identity has read access but not write permission. The Space does not yet contain the application. Its owner can add `sagarswain` with write access, or publish the reviewed `deploy/hf_zerogpu_smoke/` package from an authorized account.
+- The cloud 15-case generation evaluation, live recommendations, optimization, chat, and generated citation checks remain pending. The ZeroGPU quota endpoint returned HTTP 403; no further model calls are made until free quota is verified.
+- Hosted Langfuse trace delivery is not implemented in this adaptation. The local Reflex edition retains its optional, verified Langfuse integration and its separate evaluation evidence.
+
+These cloud API checks are not interactive-browser acceptance tests and are not RAG accuracy metrics. The local academic results in the main README are not cloud results.
+
+## Hosted configuration and limitations
+
+The Space package is in [`deploy/hf_zerogpu_smoke/`](../deploy/hf_zerogpu_smoke/). It uses Gradio 6 on Python 3.12, Qwen/Qwen3-4B-Thinking-2507 in BF16 with an 8,192-token context, and CPU Nomic embeddings. It preserves the hybrid Chroma/BM25 RRF retrieval and grounded citation/refusal logic. Qwen model calls require free `zero-a10g` ZeroGPU and may queue or be unavailable when free quota is exhausted; no paid hardware or API is part of the deployment.
+
+Each Space has an independent filesystem. The image contains only the approved public sample documents; it excludes local indexes, uploaded files, audit databases, workspace identities, logs, and credentials. Free Space storage is ephemeral. Do not upload secrets or information you are not authorized to process on Hugging Face infrastructure. Arbitrary code execution and arbitrary server-directory scans are disabled.
+
+The Space's README documents setup and the bounded, resumable three-case evaluation workflow. Do not publish any evaluation metrics until the full unchanged 15-case cloud evaluation has run and its result file has been reviewed.

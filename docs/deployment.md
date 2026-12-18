@@ -1,6 +1,6 @@
 # Deployment guide
 
-This guide describes the checked-in single-node Docker Compose setup. The ARM64 image previously passed a local production smoke test. **A public deployment has not been performed.** Review the security limits below before exposing the service.
+This guide describes the checked-in single-node Docker Compose setup. The ARM64 image previously passed a local production smoke test; an Oracle deployment has not been performed. A separate preliminary Hugging Face edition is documented in [`huggingface_zerogpu.md`](huggingface_zerogpu.md). Review the security limits below before exposing the Docker service.
 
 ## Requirements
 

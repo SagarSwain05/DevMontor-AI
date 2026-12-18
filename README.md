@@ -9,6 +9,14 @@
 
 DevMentor-AI brings code analysis, repository context, and a grounded developer knowledge assistant into one Reflex workspace. Its academic project follows the **Retrieval-Augmented Generation (RAG) track** and preserves the existing code review and GitHub import workflows.
 
+## Live demos
+
+- **Local academic edition:** run the Reflex app with Ollama using the setup below. This remains the primary environment for reproducing the academic evaluation and optional Langfuse traces.
+- **Preliminary hosted edition:** [Sagar's Hugging Face Space](https://huggingface.co/spaces/sagarswain/DevMentor-AI) · [standalone app](https://sagarswain-devmentor-ai.hf.space). This is a Gradio adaptation using free ZeroGPU; generation evaluation is pending and it is not a substitute for the local evaluation results below.
+- **Saanvi's hosted Space:** [Space page](https://huggingface.co/spaces/saanvisahoo26/DevMentor-AI) · deployment is pending write access for the logged-in Hugging Face account; the page does not yet serve the application.
+
+The cloud app processes prompts and uploads on the hosted server, uses ephemeral free-Space storage, and may queue or refuse inference when ZeroGPU quota is unavailable. Public mode disables arbitrary code execution and server-directory scanning. See [hosted edition notes](docs/huggingface_zerogpu.md).
+
 ## Overview
 
 The RAG assistant runs locally through Ollama: Qwen3 4B answers from retrieved evidence, and Nomic Embed Text creates embeddings. For each query, BM25 keyword search and Chroma vector search are fused with Reciprocal Rank Fusion (RRF). Answers cite retrieved sources; unsupported questions receive a refusal.
@@ -137,7 +145,7 @@ tests/            Application and academic entry-point tests
 
 ## Deployment and demo
 
-The ARM64 Docker image previously passed a local production smoke test. **No public deployment has been performed.** See the [deployment guide](docs/deployment.md), [Caddy example](docs/Caddyfile.example), and `docker-compose.yml` before deploying. The ten-minute [demo run sheet](docs/demo_script.md) is ready; **a demo video has not been recorded**.
+The ARM64 Docker image previously passed a local production smoke test; no Oracle deployment is claimed. The preliminary Hugging Face deployment is described above. See the [Docker deployment guide](docs/deployment.md), [Hugging Face ZeroGPU notes](docs/huggingface_zerogpu.md), [Caddy example](docs/Caddyfile.example), and `docker-compose.yml`. The ten-minute [demo run sheet](docs/demo_script.md) is ready; **a demo video has not been recorded**.
 
 ## Privacy and security
 
