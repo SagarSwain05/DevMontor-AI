@@ -13,7 +13,7 @@ These cloud API checks are not interactive-browser acceptance tests and are not 
 
 ## Hosted configuration and limitations
 
-The Space package is in [`deploy/hf_zerogpu_smoke/`](../deploy/hf_zerogpu_smoke/). It uses Gradio 6 on Python 3.12, Qwen/Qwen3-4B-Thinking-2507 in BF16 with an 8,192-token context, and CPU Nomic embeddings. It preserves the hybrid Chroma/BM25 RRF retrieval and grounded citation/refusal logic. Qwen model calls require free `zero-a10g` ZeroGPU and may queue or be unavailable when free quota is exhausted; no paid hardware or API is part of the deployment.
+The Space package is in the [`deploy/hf_zerogpu_smoke/` source branch](https://github.com/saanvi-sahoo/DevMentor-AI/tree/deploy/huggingface-zerogpu/deploy/hf_zerogpu_smoke/). It uses Gradio 6 on Python 3.12, Qwen/Qwen3-4B-Thinking-2507 in BF16 with an 8,192-token context, and CPU Nomic embeddings. It preserves the hybrid Chroma/BM25 RRF retrieval and grounded citation/refusal logic. Qwen model calls require free `zero-a10g` ZeroGPU and may queue or be unavailable when free quota is exhausted; no paid hardware or API is part of the deployment.
 
 Each Space has an independent filesystem. The image contains only the approved public sample documents; it excludes local indexes, uploaded files, audit databases, workspace identities, logs, and credentials. Free Space storage is ephemeral. Do not upload secrets or information you are not authorized to process on Hugging Face infrastructure. Arbitrary code execution and arbitrary server-directory scans are disabled.
 
